@@ -1,0 +1,16 @@
+# Yerel ayarlar; paylasilabilir ornek dosya haric.
+.env
+.env.*
+!.env.example
+
+# Python gecici dosyalari ve sanal ortamlar.
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Yardimci paketler ve yerel yedekler.
+node_modules/
+db/backups/
+*.log
+
