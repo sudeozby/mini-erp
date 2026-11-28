@@ -37,6 +37,13 @@ ERP_proje/
 - Çalışan PostgreSQL sunucusu ve pgAdmin.
 - VS Code veya bir terminal. Git ile çalışılacaksa Git.
 
+GitHub deposuna erişim yetkin varsa projeyi şu komutlarla indir:
+
+```powershell
+git clone https://github.com/sudeozby/mini-erp.git
+cd mini-erp
+```
+
 Projeyi kendi bilgisayarına aldıktan sonra VS Code'da proje ana klasörünü aç. Aşağıdaki PowerShell komutları, `backend` klasörü içinden değil **proje ana klasöründen** çalıştırılır. Her bilgisayar kendi sanal ortamını ve `.env` dosyasını oluşturur.
 
 ## 2. Python ortamını oluştur
@@ -129,7 +136,7 @@ Oturumlar sekiz saat geçerlidir ve sunucunun belleğinde tutulur. Sunucu yenide
 
 ## 7. Git ile çalışma
 
-Yerel depo `main` dalıyla başlatılmış ve ilk haftanın altyapısı ilk commit'e kaydedilmiştir. GitHub bağlantısı henüz oluşturulmamıştır. Yeni bir bilgisayarda GitHub deposu kullanılmaya başlandığında projeyi klonlamak Git geçmişini de getirir; ZIP ile alınan dosyalarda geçmiş bulunmaz.
+Yerel depo `main` dalıyla başlatılmış ve ilk haftanın altyapısı GitHub'a yüklenmiştir. Depo: <https://github.com/sudeozby/mini-erp>. `origin`, bu deponun yerel bağlantı adıdır. Projeyi klonlamak Git geçmişini de getirir; ZIP ile alınan dosyalarda geçmiş bulunmaz.
 
 ```powershell
 git status
@@ -137,7 +144,7 @@ git status
 
 `.env`, `.venv`, Python geçici dosyaları ve yerel yordam yedekleri Git'e dahil edilmez. `.env.example`, SQL dosyaları, kaynak kodlar ve ER diyagramı paylaşılır.
 
-İlerleyen adımda GitHub deposu hazırlanacak. Git kullanıcı adını/e-postanı kendi bilgilerinle ayarla; başka ekip üyesinin kimliğini kullanma.
+Git kullanıcı adını/e-postanı kendi bilgilerinle ayarla; başka ekip üyesinin kimliğini kullanma. Özel depoda birlikte çalışmak için depo sahibinin arkadaşını ayrıca erişime davet etmesi gerekir.
 
 ## İlk kurulum kontrol listesi
 
