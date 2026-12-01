@@ -1,3 +1,5 @@
+> **Java geçiş dalı:** Güncel Java kurulum ve çalıştırma bilgileri [backend-java/README.md](backend-java/README.md) dosyasındadır. Aşağıdaki ana rehber korunan Python sürümünü anlatır. Aynı `proje_erd` veritabanı kullanılır.
+
 # Mini-ERP — Proje Bazlı Stok ve Tedarik Yönetim Sistemi
 
 Müşteri projelerine ürün atayan, stok takibi yapan ve kritik stokta satın alma talebi oluşturan ders projesi. Python/FastAPI, PostgreSQL ve ilerleyen aşamada HTML/JavaScript arayüzü kullanılır.
