@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Çalışma alanı | Mini-ERP</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script type="module" src="/assets/dashboard.js"></script>
+</head>
+<body class="dashboard-page">
+  <p id="page-loading" class="page-loading" role="status">Oturum kontrol ediliyor…</p>
+  <main id="dashboard" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">M</span><span>Mini-ERP</span></div>
+      <div class="topbar-actions">
+        <span id="user-role" class="role-badge"></span>
+        <button id="logout-button" class="text-button" type="button">Çıkış yap</button>
+      </div>
+    </header>
+    <div class="dashboard-content">
+      <div class="welcome">
+        <p class="eyebrow">ÇALIŞMA ALANI</p>
+        <h1 id="welcome-heading"></h1>
+        <p>Bu menü hesabınızın rolüne göre düzenlenir. Modüller hazırlandıkça buradan açılacak.</p>
+      </div>
+      <section aria-labelledby="modules-heading">
+        <div class="section-heading">
+          <h2 id="modules-heading">Modüller</h2>
+          <span class="section-note">Geliştirme aşamasında</span>
+        </div>
+        <div id="module-list" class="module-grid"></div>
+      </section>
+      <p id="dashboard-message" class="form-message" role="alert" aria-live="polite"></p>
+    </div>
+  </main>
+</body>
+</html>
