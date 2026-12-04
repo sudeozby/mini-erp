@@ -17,6 +17,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 
 class ProjectControllerTest {
     private AuthController auth;
@@ -29,6 +30,20 @@ class ProjectControllerTest {
         Object[] lastArgs;
         boolean returnInserted;
         boolean returnUpdated;
+        boolean eligibleDelete;
+        int deleteCount;
+        String lockSql;
+        Object[] lockArgs;
+        @Override
+        public <T> List<T> queryForList(String sql, Class<T> type, Object... args) {
+            lockSql = sql; lockArgs = args;
+            return eligibleDelete ? List.of(type.cast(15)) : List.of();
+        }
+        @Override
+        public int update(String sql, Object... args) {
+            lastSql = sql; lastArgs = args;
+            return deleteCount;
+        }
         @Override
         public <T> T queryForObject(String sql, Class<T> type) { return type.cast("SQL_ASCII"); }
         @Override
@@ -213,5 +228,53 @@ class ProjectControllerTest {
         user("PROJE_UZMANI");
         assertEquals(409, mvc.perform(put("/api/projeler/15").contentType("application/json")
             .content("{\"proje_adi\":\"Test\",\"musteri_id\":1}")).andReturn().getResponse().getStatus());
+    }
+
+    @Test
+    void deleteRequiresRoleAndSessionBeforeLocking() throws Exception {
+        for (String role : new String[]{"DEPO_SORUMLUSU", "SAHA_EKIBI"}) {
+            user(role);
+            assertEquals(403, mvc.perform(delete("/api/projeler/15")).andReturn().getResponse().getStatus());
+        }
+        when(auth.me(any(), any())).thenThrow(new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Giris gerekli"));
+        assertEquals(401, mvc.perform(delete("/api/projeler/15")).andReturn().getResponse().getStatus());
+        assertNull(jdbc.lockSql);
+        assertNull(jdbc.lastSql);
+    }
+
+    @Test
+    void deleteRejectsInvalidOrIneligibleDraftWithoutDelete() throws Exception {
+        user("PROJE_UZMANI");
+        assertEquals(422, mvc.perform(delete("/api/projeler/0")).andReturn().getResponse().getStatus());
+        assertNull(jdbc.lockSql);
+        assertEquals(409, mvc.perform(delete("/api/projeler/15")).andReturn().getResponse().getStatus());
+        assertNull(jdbc.lastSql);
+    }
+
+    @Test
+    void deleteLocksOwnedDraftAndRejectsNonemptyProject() throws Exception {
+        user("PROJE_UZMANI");
+        jdbc.eligibleDelete = true;
+        assertEquals(409, mvc.perform(delete("/api/projeler/15")).andReturn().getResponse().getStatus());
+        assertTrue(jdbc.lockSql.contains("FOR UPDATE"));
+        assertTrue(jdbc.lockSql.contains("durum = 'TASLAK'"));
+        assertArrayEquals(new Object[]{15, false, 42}, jdbc.lockArgs);
+        assertTrue(jdbc.lastSql.contains("NOT EXISTS"));
+        assertTrue(jdbc.lastSql.contains("public.proje_kalemleri"));
+        assertArrayEquals(new Object[]{15, 15}, jdbc.lastArgs);
+    }
+
+    @Test
+    void adminAndOwnerCanDeleteEligibleEmptyDraft() throws Exception {
+        for (String role : new String[]{"ADMIN", "PROJE_UZMANI"}) {
+            user(role);
+            jdbc.eligibleDelete = true;
+            jdbc.deleteCount = 1;
+            assertEquals(204, mvc.perform(delete("/api/projeler/15")).andReturn().getResponse().getStatus());
+            assertEquals("ADMIN".equals(role), jdbc.lockArgs[1]);
+        }
+        assertNotNull(ProjectController.class.getMethod("delete", int.class,
+            jakarta.servlet.http.HttpServletRequest.class, jakarta.servlet.http.HttpServletResponse.class)
+            .getAnnotation(org.springframework.transaction.annotation.Transactional.class));
     }
 }

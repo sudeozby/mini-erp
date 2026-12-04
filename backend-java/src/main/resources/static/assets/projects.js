@@ -103,6 +103,23 @@ async function loadProjects() {
           form.scrollIntoView({behavior: "smooth", block: "center"});
         });
         actions.append(edit);
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "text-button danger-button";
+        remove.textContent = "Boş taslağı sil";
+        remove.addEventListener("click", async () => {
+          if (save.disabled || !window.confirm(`${project.referans_no} taslağı silinsin mi? Yalnızca ürün içermiyorsa silinebilir.`)) return;
+          remove.disabled = true;
+          try {
+            const response = await fetch(`/api/projeler/${project.id}`, {method: "DELETE", credentials: "same-origin"});
+            if (response.status !== 204) await checked(response);
+            if (editingId === project.id) resetEditor();
+            formMessage.textContent = "Boş taslak silindi.";
+            await loadProjects();
+          } catch (error) { formMessage.textContent = error.message; }
+          finally { remove.disabled = false; }
+        });
+        actions.append(remove);
       } else {
         actions.textContent = "Düzenlenemez";
       }

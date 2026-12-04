@@ -19,6 +19,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -126,6 +128,40 @@ public class ProjectController {
                 "Proje guncellenemedi. Size acik bir taslak ve mevcut bir musteri secin; listeyi yenileyin.");
         }
         return ResponseEntity.ok().header("Cache-Control", "no-store").body(updated.getFirst());
+    }
+
+    @DeleteMapping("/api/projeler/{id}")
+    @Transactional
+    public ResponseEntity<Void> delete(@PathVariable int id,
+            HttpServletRequest request, HttpServletResponse response) {
+        AuthController.UserInfo user = auth.me(request, response);
+        boolean admin = "ADMIN".equals(user.rol());
+        if (!admin && !"PROJE_UZMANI".equals(user.rol())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Proje silme yetkiniz yok.");
+        }
+        if (id <= 0) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Gecerli proje numarasi gereklidir.");
+        }
+        // Ayni transaction icinde kilit: yeni kalemin FK kontrolu silme bitene kadar bekler.
+        var eligible = jdbc.queryForList("""
+            SELECT id FROM public.projeler
+            WHERE id = ? AND durum = 'TASLAK' AND (? OR olusturan_id = ?)
+            FOR UPDATE
+            """, Integer.class, id, admin, user.id());
+        if (eligible.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Proje silinemedi. Yalnizca yetkili oldugunuz taslaklar silinebilir.");
+        }
+        int deleted = jdbc.update("""
+            DELETE FROM public.projeler
+            WHERE id = ? AND durum = 'TASLAK'
+              AND NOT EXISTS (SELECT 1 FROM public.proje_kalemleri WHERE proje_id = ?)
+            """, id, id);
+        if (deleted != 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Urun iceren proje silinemez. Projeyi iptal etme islemini kullanin.");
+        }
+        return ResponseEntity.noContent().header("Cache-Control", "no-store").build();
     }
 
     private record EncodedName(byte[] bytes, String encoding) {}
