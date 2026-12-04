@@ -20,6 +20,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -72,6 +74,63 @@ public class ProjectController {
         if (!"ADMIN".equals(user.rol()) && !"PROJE_UZMANI".equals(user.rol())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Proje ekleme yetkiniz yok.");
         }
+        EncodedName name = validateAndEncode(data);
+
+        // Tek INSERT: musteri yoksa hicbir satir eklenmez.
+        // Durum/toplam/tarih DEFAULT ile, referans_no BEFORE INSERT trigger ile olusur.
+        var inserted = jdbc.query("""
+            INSERT INTO public.projeler (proje_adi, musteri_id, olusturan_id)
+            SELECT convert_from(?, ?::name), id, ?
+            FROM public.musteriler WHERE id = ?
+            RETURNING id, referans_no, musteri_id, olusturan_id, durum,
+                      toplam_tutar, olusturma_tarihi,
+                      current_setting('server_encoding') AS server_encoding,
+                      convert_to(proje_adi, current_setting('server_encoding')::name) AS name_bytes
+            """, (row, index) -> mapProject(row), name.bytes(), name.encoding(), user.id(), data.musteri_id());
+        if (inserted.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Musteri bulunamadi.");
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).header("Cache-Control", "no-store")
+            .body(inserted.getFirst());
+    }
+
+    @PutMapping("/api/projeler/{id}")
+    public ResponseEntity<ProjectSummary> update(@PathVariable int id,
+            @RequestBody CreateProjectRequest data,
+            HttpServletRequest request, HttpServletResponse response) {
+        AuthController.UserInfo user = auth.me(request, response);
+        boolean admin = "ADMIN".equals(user.rol());
+        if (!admin && !"PROJE_UZMANI".equals(user.rol())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Proje duzenleme yetkiniz yok.");
+        }
+        if (id <= 0) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Gecerli proje numarasi gereklidir.");
+        }
+        EncodedName name = validateAndEncode(data);
+        // Durum ve sahiplik UPDATE icinde kontrol edilir; arada degisen proje duzenlenmez.
+        // Yalnizca ad ve musteri degisir; stok, kalemler, toplam ve referans korunur.
+        var updated = jdbc.query("""
+            UPDATE public.projeler
+            SET proje_adi = convert_from(?, ?::name), musteri_id = ?
+            WHERE id = ? AND durum = 'TASLAK'
+              AND (? OR olusturan_id = ?)
+              AND EXISTS (SELECT 1 FROM public.musteriler WHERE id = ?)
+            RETURNING id, referans_no, musteri_id, olusturan_id, durum,
+                      toplam_tutar, olusturma_tarihi,
+                      current_setting('server_encoding') AS server_encoding,
+                      convert_to(proje_adi, current_setting('server_encoding')::name) AS name_bytes
+            """, (row, index) -> mapProject(row), name.bytes(), name.encoding(),
+            data.musteri_id(), id, admin, user.id(), data.musteri_id());
+        if (updated.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "Proje guncellenemedi. Size acik bir taslak ve mevcut bir musteri secin; listeyi yenileyin.");
+        }
+        return ResponseEntity.ok().header("Cache-Control", "no-store").body(updated.getFirst());
+    }
+
+    private record EncodedName(byte[] bytes, String encoding) {}
+
+    private EncodedName validateAndEncode(CreateProjectRequest data) {
         if (data.proje_adi() == null || data.proje_adi().isBlank()
                 || data.proje_adi().codePointCount(0, data.proje_adi().length()) > 200
                 || data.musteri_id() == null || data.musteri_id() <= 0) {
@@ -97,22 +156,7 @@ public class ProjectController {
                 "Veritabani kodlamasi desteklenmiyor.");
         }
 
-        // Tek INSERT: musteri yoksa hicbir satir eklenmez.
-        // Durum/toplam/tarih DEFAULT ile, referans_no BEFORE INSERT trigger ile olusur.
-        var inserted = jdbc.query("""
-            INSERT INTO public.projeler (proje_adi, musteri_id, olusturan_id)
-            SELECT convert_from(?, ?::name), id, ?
-            FROM public.musteriler WHERE id = ?
-            RETURNING id, referans_no, musteri_id, olusturan_id, durum,
-                      toplam_tutar, olusturma_tarihi,
-                      current_setting('server_encoding') AS server_encoding,
-                      convert_to(proje_adi, current_setting('server_encoding')::name) AS name_bytes
-            """, (row, index) -> mapProject(row), nameBytes, sourceEncoding, user.id(), data.musteri_id());
-        if (inserted.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Musteri bulunamadi.");
-        }
-        return ResponseEntity.status(HttpStatus.CREATED).header("Cache-Control", "no-store")
-            .body(inserted.getFirst());
+        return new EncodedName(nameBytes, sourceEncoding);
     }
 
     private static Charset charsetFor(String encoding) throws SQLException {
@@ -142,4 +186,3 @@ public class ProjectController {
             .body(Map.of("detail", "Veritabanina su anda ulasilamiyor."));
     }
 }
-

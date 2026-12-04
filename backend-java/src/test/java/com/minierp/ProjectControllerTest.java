@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 class ProjectControllerTest {
     private AuthController auth;
@@ -27,21 +28,22 @@ class ProjectControllerTest {
         String lastSql;
         Object[] lastArgs;
         boolean returnInserted;
+        boolean returnUpdated;
         @Override
         public <T> T queryForObject(String sql, Class<T> type) { return type.cast("SQL_ASCII"); }
         @Override
         public <T> List<T> query(String sql, RowMapper<T> mapper, Object... args) {
             lastSql = sql;
             lastArgs = args;
-            if (returnInserted && sql.contains("INSERT INTO")) {
+            if ((returnInserted && sql.contains("INSERT INTO")) || (returnUpdated && sql.contains("UPDATE public.projeler"))) {
                 try {
                     var row = mock(java.sql.ResultSet.class);
                     when(row.getInt("id")).thenReturn(15);
                     when(row.getString("referans_no")).thenReturn("PRJ-TEST-01");
                     when(row.getString("server_encoding")).thenReturn("SQL_ASCII");
                     when(row.getBytes("name_bytes")).thenReturn((byte[]) args[0]);
-                    when(row.getObject("musteri_id", Integer.class)).thenReturn((Integer) args[3]);
-                    when(row.getObject("olusturan_id", Integer.class)).thenReturn((Integer) args[2]);
+                    when(row.getObject("musteri_id", Integer.class)).thenReturn((Integer) args[sql.contains("UPDATE public.projeler") ? 2 : 3]);
+                    when(row.getObject("olusturan_id", Integer.class)).thenReturn((Integer) args[sql.contains("UPDATE public.projeler") ? 5 : 2]);
                     when(row.getString("durum")).thenReturn("TASLAK");
                     when(row.getBigDecimal("toplam_tutar")).thenReturn(BigDecimal.ZERO);
                     when(row.getObject("olusturma_tarihi", LocalDateTime.class)).thenReturn(LocalDateTime.of(2026,12,3,12,0));
@@ -152,5 +154,64 @@ class ProjectControllerTest {
             .content("{\"proje_adi\":\"Test\",\"musteri_id\":999}")).andReturn();
         assertEquals(404, result.getResponse().getStatus());
         assertTrue(jdbc.lastSql.contains("FROM public.musteriler WHERE id = ?"));
+    }
+
+    @Test
+    void updateUsesAtomicDraftAndOwnershipConditionsAndOnlyEditableFields() throws Exception {
+        for (String role : new String[]{"ADMIN", "PROJE_UZMANI"}) {
+            user(role);
+            jdbc.returnUpdated = true;
+            var result = mvc.perform(put("/api/projeler/15").contentType("application/json")
+                .content("{\"proje_adi\":\"Yeni ad\",\"musteri_id\":2,\"durum\":\"ONAYLANDI\",\"olusturan_id\":999,\"toplam_tutar\":999}"))
+                .andReturn();
+            assertEquals(200, result.getResponse().getStatus());
+            assertTrue(jdbc.lastSql.contains("durum = 'TASLAK'"));
+            assertTrue(jdbc.lastSql.contains("AND (? OR olusturan_id = ?)"));
+            assertTrue(jdbc.lastSql.contains("EXISTS (SELECT 1 FROM public.musteriler WHERE id = ?)"));
+            String setClause = jdbc.lastSql.substring(jdbc.lastSql.indexOf("SET "), jdbc.lastSql.indexOf("WHERE id"));
+            assertFalse(setClause.contains("durum"));
+            assertFalse(setClause.contains("toplam_tutar"));
+            assertFalse(setClause.contains("olusturan_id"));
+            assertFalse(setClause.contains("referans_no"));
+            assertEquals(15, jdbc.lastArgs[3]);
+            assertEquals("ADMIN".equals(role), jdbc.lastArgs[4]);
+            assertEquals(42, jdbc.lastArgs[5]);
+            assertEquals(2, jdbc.lastArgs[6]);
+        }
+    }
+
+    @Test
+    void updateRejectsUnauthorizedRolesAndMissingSessionWithoutQuery() throws Exception {
+        for (String role : new String[]{"DEPO_SORUMLUSU", "SAHA_EKIBI", "UNKNOWN"}) {
+            user(role);
+            assertEquals(403, mvc.perform(put("/api/projeler/15").contentType("application/json")
+                .content("{\"proje_adi\":\"Test\",\"musteri_id\":1}")).andReturn().getResponse().getStatus());
+        }
+        when(auth.me(any(), any())).thenThrow(new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Giris gerekli"));
+        assertEquals(401, mvc.perform(put("/api/projeler/15").contentType("application/json")
+            .content("{\"proje_adi\":\"Test\",\"musteri_id\":1}")).andReturn().getResponse().getStatus());
+        assertNull(jdbc.lastSql);
+    }
+
+    @Test
+    void updateRejectsInvalidInputWithoutUpdate() throws Exception {
+        user("PROJE_UZMANI");
+        for (String body : new String[]{"{}", "{\"proje_adi\":\" \",\"musteri_id\":1}",
+            "{\"proje_adi\":\"Test\",\"musteri_id\":0}",
+            "{\"proje_adi\":\"" + "A".repeat(201) + "\",\"musteri_id\":1}",
+            "{\"proje_adi\":\"\\uD83D\\uDE00\",\"musteri_id\":1}"}) {
+            assertEquals(422, mvc.perform(put("/api/projeler/15").contentType("application/json")
+                .content(body)).andReturn().getResponse().getStatus());
+            assertNull(jdbc.lastSql);
+        }
+        assertEquals(422, mvc.perform(put("/api/projeler/0").contentType("application/json")
+            .content("{\"proje_adi\":\"Test\",\"musteri_id\":1}")).andReturn().getResponse().getStatus());
+    }
+
+    @Test
+    void updateWithNoEligibleDraftReturnsConflict() throws Exception {
+        user("PROJE_UZMANI");
+        assertEquals(409, mvc.perform(put("/api/projeler/15").contentType("application/json")
+            .content("{\"proje_adi\":\"Test\",\"musteri_id\":1}")).andReturn().getResponse().getStatus());
     }
 }

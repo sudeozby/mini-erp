@@ -5,7 +5,24 @@ const formMessage = document.querySelector("#project-form-message");
 const refresh = document.querySelector("#projects-refresh");
 const form = document.querySelector("#project-form");
 const save = document.querySelector("#project-save");
+const cancel = document.querySelector("#project-cancel");
+const formHeading = document.querySelector("#project-form-heading");
+let editingId = null;
 let listing = false;
+
+function resetEditor() {
+  editingId = null;
+  form.reset();
+  formHeading.textContent = "Yeni taslak proje";
+  save.textContent = "Taslak oluştur";
+  cancel.hidden = true;
+}
+
+cancel.addEventListener("click", () => {
+  if (save.disabled) return;
+  resetEditor();
+  formMessage.textContent = "Düzenlemeden vazgeçildi; kayıt değiştirilmedi.";
+});
 
 async function checked(response) {
   if (response.status === 401) {
@@ -37,6 +54,28 @@ async function loadProjects() {
         cell.textContent = value ?? "—";
         row.append(cell);
       }
+      const actions = document.createElement("td");
+      if (project.durum === "TASLAK") {
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "text-button";
+        edit.textContent = "Düzenle";
+        edit.addEventListener("click", () => {
+          if (save.disabled) return;
+          editingId = project.id;
+          document.querySelector("#project-name").value = project.proje_adi;
+          document.querySelector("#project-customer").value = project.musteri_id ?? "";
+          formHeading.textContent = `Taslağı düzenle: ${project.referans_no}`;
+          save.textContent = "Değişiklikleri kaydet";
+          cancel.hidden = false;
+          formMessage.textContent = "Yalnızca proje adı ve müşteri değiştirilebilir.";
+          form.scrollIntoView({behavior: "smooth", block: "center"});
+        });
+        actions.append(edit);
+      } else {
+        actions.textContent = "Düzenlenemez";
+      }
+      row.append(actions);
       rows.append(row);
     }
     message.textContent = projects.length ? `${projects.length} proje listelendi.` : "Henüz proje bulunmuyor.";
@@ -67,20 +106,24 @@ form.addEventListener("submit", async (event) => {
     formMessage.textContent = "Proje adı ve geçerli müşteri numarası gereklidir.";
     return;
   }
+  const targetId = editingId;
   save.disabled = true;
+  cancel.disabled = true;
   formMessage.textContent = "Kaydediliyor…";
   try {
-    const project = await checked(await fetch("/api/projeler", {
-      method: "POST", credentials: "same-origin",
+    const project = await checked(await fetch(targetId === null ? "/api/projeler" : `/api/projeler/${targetId}`, {
+      method: targetId === null ? "POST" : "PUT", credentials: "same-origin",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({proje_adi: name, musteri_id: customer})
     }));
-    form.reset();
-    formMessage.textContent = `Taslak oluşturuldu: ${project.referans_no}`;
+    resetEditor();
+    formMessage.textContent = targetId === null
+      ? `Taslak oluşturuldu: ${project.referans_no}` : `Taslak güncellendi: ${project.referans_no}`;
     await loadProjects();
   } catch (error) {
     formMessage.textContent = error.message;
   } finally {
     save.disabled = false;
+    cancel.disabled = false;
   }
 });
