@@ -7,6 +7,37 @@ const form = document.querySelector("#project-form");
 const save = document.querySelector("#project-save");
 const cancel = document.querySelector("#project-cancel");
 const formHeading = document.querySelector("#project-form-heading");
+const customerSelect = document.querySelector("#project-customer");
+const customerRefresh = document.querySelector("#customers-refresh");
+const customerMessage = document.querySelector("#project-customer-message");
+let customersReady = false;
+async function loadCustomers() {
+  const selected = customerSelect.value;
+  customersReady = false;
+  customerSelect.disabled = true;
+  customerRefresh.disabled = true;
+  customerMessage.textContent = "Müşteriler yükleniyor…";
+  try {
+    const customers = await checked(await fetch("/api/musteriler", {credentials: "same-origin", cache: "no-store"}));
+    customerSelect.replaceChildren();
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Müşteri seçin";
+    customerSelect.append(placeholder);
+    for (const customer of customers) {
+      const option = document.createElement("option");
+      option.value = String(customer.id);
+      option.textContent = customer.firma_adi;
+      customerSelect.append(option);
+    }
+    customerSelect.value = selected;
+    customersReady = customers.length > 0;
+    customerSelect.disabled = !customersReady;
+    customerMessage.textContent = customersReady ? "" : "Önce Müşteriler bölümünden müşteri ekleyin.";
+  } catch (error) { customerMessage.textContent = error.message; }
+  finally { customerRefresh.disabled = false; }
+}
+customerRefresh.addEventListener("click", loadCustomers);
 let editingId = null;
 let listing = false;
 
@@ -94,12 +125,14 @@ export function openProjects(user) {
     ? "Tüm projeleri görüyorsunuz." : "Yalnızca kendi projelerinizi görüyorsunuz.";
   panel.scrollIntoView({behavior: "smooth", block: "start"});
   loadProjects();
+  loadCustomers();
 }
 
 refresh.addEventListener("click", loadProjects);
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (save.disabled || !form.reportValidity()) return;
+  if (!customersReady) { formMessage.textContent = "Önce müşteri listesini yükleyin."; return; }
   const name = document.querySelector("#project-name").value.trim();
   const customer = Number(document.querySelector("#project-customer").value);
   if (!name || !Number.isSafeInteger(customer) || customer <= 0) {

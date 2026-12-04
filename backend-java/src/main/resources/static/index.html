@@ -38,8 +38,9 @@
         <h3 id="project-form-heading">Yeni taslak proje</h3>
         <form id="project-form">
           <label for="project-name">Proje adı</label><input id="project-name" name="proje_adi" required maxlength="200">
-          <label for="project-customer">Müşteri numarası</label><input id="project-customer" name="musteri_id" type="number" min="1" step="1" required>
-          <p class="muted">Mevcut müşterinin numarasını girin. Müşteri seçme listesi, müşteri bölümü hazırlandığında eklenecek.</p>
+          <label for="project-customer">Müşteri</label><select id="project-customer" name="musteri_id" required disabled><option value="">Müşteri seçin</option></select>
+          <button id="customers-refresh" class="text-button" type="button">Müşteri listesini yenile</button>
+          <p id="project-customer-message" role="status" aria-live="polite"></p>
           <button id="project-save" class="primary-button" type="submit">Taslak oluştur</button>
           <button id="project-cancel" class="text-button" type="button" hidden>Düzenlemeden vazgeç</button>
         </form>

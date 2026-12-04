@@ -51,6 +51,14 @@ function showMenu(user) {
     heading.textContent = title;
     const detail = document.createElement("p");
     detail.textContent = title === "Projeler" ? "Projelerinizi listeleyin ve yeni taslak oluşturun." : "Bu modül hazırlanıyor.";
+    if (title === "Müşteriler") {
+      card.removeAttribute("aria-disabled");
+      const link = document.createElement("a");
+      link.href = "/musteriler.html";
+      link.textContent = title;
+      heading.replaceChildren(link);
+      detail.textContent = "Firma kayıtlarını yönetin.";
+    }
     card.append(heading, detail);
     moduleList.append(card);
   }
