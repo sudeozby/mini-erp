@@ -39,4 +39,18 @@ Sunucu açıkken http://127.0.0.1:8080/login.html adresinden giriş yap.
 Başarılı girişte http://127.0.0.1:8080/index.html açılır. Ekranlar
 Java sunucusuyla aynı adreste çalıştığı için oturum çerezi API isteklerine
 otomatik eklenir. Menüde henüz geliştirilmemiş modüller yalnızca bilgi
-amaçlı gösterilir; gerçek işlem yetkileri ileride Java API'sinde uygulanır.
+amaçlı gösterilir. Müşteri API'sinde işlem yetkileri Java tarafında kontrol edilir; diğer modüllerin yetkileri geliştirilirken eklenecektir.
+
+## Müşteri yönetimi
+
+Giriş yaptıktan sonra /musteriler.html ekranını aç. Admin ve Proje Uzmanı
+müşterileri listeleyebilir, ekleyebilir ve güncelleyebilir. Silme yalnızca
+Admin için açıktır; projede kullanılan müşteri silinmez.
+
+- GET /api/musteriler: Müşterileri listeler; proje formu id ve firma_adi alanlarını kullanır.
+- POST /api/musteriler: Müşteri ekler.
+- PUT /api/musteriler/{id}: Müşteriyi günceller.
+- DELETE /api/musteriler/{id}: Müşteriyi siler; projede kullanılıyorsa 409 döner.
+
+Müşteri API'si UTF8 veritabanı gerektirir. Eski SQL_ASCII veritabanındaki
+müşterileri değiştirmeden önce ayrı UTF8 veritabanına taşıyıp doğrulayın.
