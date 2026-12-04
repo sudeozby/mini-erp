@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giriş | Mini-ERP</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script type="module" src="/assets/login.js"></script>
+</head>
+<body class="auth-page">
+  <main class="auth-layout">
+    <section class="auth-intro" aria-label="Mini-ERP">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">M</span><span>Mini-ERP</span></div>
+      <div class="intro-copy">
+        <p class="eyebrow">PROJE BAZLI YÖNETİM</p>
+        <h1>Projeler ve kaynaklar, tek çalışma alanında.</h1>
+        <p>Müşteri projelerini, ürünleri, stok durumunu ve tedarik sürecini aynı yerden takip edin.</p>
+      </div>
+      <p class="intro-footer">Proje ve Stok Yönetim Sistemi</p>
+    </section>
+    <section class="auth-panel" aria-labelledby="login-heading">
+      <div class="auth-card">
+        <p class="eyebrow">HESABINIZA GİRİN</p>
+        <h2 id="login-heading">Hoş geldiniz</h2>
+        <p class="muted">Devam etmek için kullanıcı bilgilerinizi girin.</p>
+        <p id="session-loading" class="status-line" role="status">Oturum kontrol ediliyor…</p>
+        <form id="login-form" hidden>
+          <label for="username">Kullanıcı adı</label>
+          <input id="username" name="username" type="text" autocomplete="username" maxlength="50" required>
+          <label for="password">Şifre</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" required>
+          <button id="login-button" class="primary-button" type="submit">Giriş yap</button>
+          <p id="login-message" class="form-message" role="alert" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
