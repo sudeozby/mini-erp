@@ -1,3 +1,4 @@
+import { openProjects } from "/assets/projects.js";
 const loading = document.querySelector("#page-loading");
 const dashboard = document.querySelector("#dashboard");
 const welcomeHeading = document.querySelector("#welcome-heading");
@@ -36,11 +37,20 @@ function showMenu(user) {
   for (const title of menu.modules) {
     const card = document.createElement("article");
     card.className = "module-card";
-    card.setAttribute("aria-disabled", "true");
+    if (title === "Projeler") {
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "text-button";
+      open.textContent = "Projeleri aç";
+      open.addEventListener("click", () => openProjects(user));
+      card.append(open);
+    } else {
+      card.setAttribute("aria-disabled", "true");
+    }
     const heading = document.createElement("h3");
     heading.textContent = title;
     const detail = document.createElement("p");
-    detail.textContent = "Bu modül hazırlanıyor.";
+    detail.textContent = title === "Projeler" ? "Projelerinizi listeleyin ve yeni taslak oluşturun." : "Bu modül hazırlanıyor.";
     card.append(heading, detail);
     moduleList.append(card);
   }

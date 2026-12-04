@@ -30,6 +30,20 @@
         </div>
         <div id="module-list" class="module-grid"></div>
       </section>
+      <section id="projects-panel" class="projects-panel" aria-labelledby="projects-heading" hidden>
+        <div class="section-heading"><h2 id="projects-heading">Projeler</h2><button id="projects-refresh" class="text-button" type="button">Listeyi yenile</button></div>
+        <p id="projects-scope" class="muted"></p>
+        <p id="projects-message" role="status" aria-live="polite"></p>
+        <div class="table-scroll"><table><thead><tr><th>Referans</th><th>Proje adı</th><th>Müşteri no</th><th>Durum</th><th>Toplam (TL)</th></tr></thead><tbody id="projects-rows"></tbody></table></div>
+        <h3>Yeni taslak proje</h3>
+        <form id="project-form">
+          <label for="project-name">Proje adı</label><input id="project-name" name="proje_adi" required maxlength="200">
+          <label for="project-customer">Müşteri numarası</label><input id="project-customer" name="musteri_id" type="number" min="1" step="1" required>
+          <p class="muted">Mevcut müşterinin numarasını girin. Müşteri seçme listesi, müşteri bölümü hazırlandığında eklenecek.</p>
+          <button id="project-save" class="primary-button" type="submit">Taslak oluştur</button>
+        </form>
+        <p id="project-form-message" class="form-message" role="status" aria-live="polite"></p>
+      </section>
       <p id="dashboard-message" class="form-message" role="alert" aria-live="polite"></p>
     </div>
   </main>
