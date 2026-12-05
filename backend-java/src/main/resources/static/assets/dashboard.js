@@ -59,6 +59,14 @@ function showMenu(user) {
       heading.replaceChildren(link);
       detail.textContent = "Firma kayıtlarını yönetin.";
     }
+    if (["Onaylı Projeler", "Fiyatsız Malzeme Listesi", "Kurulum", "Fiyatlı Teklif"].includes(title)) {
+      card.removeAttribute("aria-disabled");
+      const link = document.createElement("a"); link.href="/proje-islemleri.html"; link.textContent=title;
+      heading.replaceChildren(link); detail.textContent="Proje işlemlerini açın.";
+    }
+    if (title === "Projeler") {
+      const link=document.createElement("a"); link.href="/proje-islemleri.html"; link.textContent="Ürünler, durum ve çıktılar"; card.append(link);
+    }
     card.append(heading, detail);
     moduleList.append(card);
   }
