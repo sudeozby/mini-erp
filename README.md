@@ -8,13 +8,14 @@ Proje Bazlı Stok ve Tedarik Yönetim Sistemi — ders projesi.
 
 - Veritabanı, örnek veriler ve ER diyagramı hazır.
 - Giriş ekranı, oturum kontrolü, çıkış, rol bazlı temel menü ve API test ekranı hazır.
-- Müşteri, ürün ve proje CRUD işlemleri henüz geliştirilmedi.
+- Ürün listeleme, ekleme, güncelleme ve silme Java API'sinde ve ürün ekranında hazır.
+- Müşteri CRUD'u ayrı geliştirme dalında; proje tarafında mevcut API kapsamı genişletiliyor.
 
 ## Klasörler
 
 - `backend-java/`: Güncel Java sunucusu.
 - `db/`: SQL dosyaları ve ER diyagramı.
-- backend-java/src/main/resources/static/: Java sunucusunun sunduğu giriş ve temel menü ekranları.
+- `backend-java/src/main/resources/static/`: Java sunucusunun sunduğu giriş, menü ve ürün ekranları.
 - `backend/`: Korunan eski Python sürümü.
 
 ## Kurulum
@@ -34,7 +35,9 @@ Mevcut veritabanının adı **proje_erd**. Tabloları pgAdmin veya DBeaver ile i
 
 Java sunucusu çalışırken giriş ekranı http://127.0.0.1:8080/login.html,
 oturum açıldıktan sonraki temel menü http://127.0.0.1:8080/index.html
-adresindedir. Menüdeki diğer modüller geliştirme aşamasındadır ve henüz
-tıklanabilir değildir. Ekranlar mevcut /api/login, /api/me ve
-/api/logout uçlarını kullanır. Eski frontend/ içindeki boş yer
-tutucu dosyalar kaldırılmıştır.
+adresindedir. Yönetici ve depo sorumlusu için **Ürünler** kartı
+http://127.0.0.1:8080/urunler.html sayfasını açar. Diğer kartların çoğu
+geliştirme aşamasındadır. Giriş ve ürün ekranları Java API'sini aynı
+adreste kullandığı için oturum çerezi isteklere eklenir. Ürün ekranı
+`/api/urunler` ve `/api/urunler/secenekler` uçlarıyla PostgreSQL'deki
+ürün, kategori ve tedarikçi kayıtlarını okur.
