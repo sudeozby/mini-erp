@@ -70,6 +70,7 @@ public class ProjectController {
     public record CreateProjectRequest(String proje_adi, Integer musteri_id) {}
 
     @PostMapping("/api/projeler")
+    @Transactional
     public ResponseEntity<ProjectSummary> create(@RequestBody CreateProjectRequest data,
             HttpServletRequest request, HttpServletResponse response) {
         AuthController.UserInfo user = auth.me(request, response);
@@ -80,6 +81,8 @@ public class ProjectController {
 
         // Tek INSERT: musteri yoksa hicbir satir eklenmez.
         // Durum/toplam/tarih DEFAULT ile, referans_no BEFORE INSERT trigger ile olusur.
+        // Referans trigger MAX+1 kullandığı için paralel API eklemelerini sıralar.
+        jdbc.execute("SELECT pg_advisory_xact_lock(743001)");
         var inserted = jdbc.query("""
             INSERT INTO public.projeler (proje_adi, musteri_id, olusturan_id)
             SELECT convert_from(?, ?::name), id, ?

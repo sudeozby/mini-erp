@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kategori ve tedarikçiler | Mini-ERP</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script type="module" src="/assets/master-data.js"></script>
+</head>
+<body class="dashboard-page">
+  <p id="page-loading" class="page-loading" role="status">Oturum kontrol ediliyor…</p>
+  <main id="master-page" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">M</span><span>Mini-ERP</span></div>
+      <div class="topbar-actions">
+        <span id="user-role" class="role-badge"></span>
+        <a class="text-button" href="/urunler.html">Ürünlere dön</a>
+        <a class="text-button" href="/index.html">Menüye dön</a>
+      </div>
+    </header>
+
+    <div class="dashboard-content">
+      <div class="welcome">
+        <p class="eyebrow">ÜRÜN TANIMLARI</p>
+        <h1>Kategoriler ve tedarikçiler</h1>
+        <p>Bu kayıtlar ürün formunda seçilir. Üründe kullanılan bir kategori veya tedarikçi önce ürünün bağlantısı değiştirilmeden silinemez.</p>
+      </div>
+
+      <div class="master-sections">
+        <section id="kategoriler" class="master-panel" aria-labelledby="category-title">
+          <div class="section-heading">
+            <h2 id="category-title">Kategoriler</h2>
+            <span id="category-count" class="section-note"></span>
+          </div>
+          <p class="muted">Ürünleri Donanım veya Kablolama gibi gruplara ayırır.</p>
+          <form id="category-form">
+            <label for="category-name">Kategori adı *</label>
+            <input id="category-name" name="kategori_adi" maxlength="100" required>
+            <div class="master-form-actions">
+              <button id="category-save" class="primary-button" type="submit">Kategori ekle</button>
+              <button id="category-cancel" class="text-button" type="button" hidden>Vazgeç</button>
+            </div>
+          </form>
+          <p id="category-message" class="form-message" role="status" aria-live="polite"></p>
+          <div class="master-table-wrap">
+            <table class="master-table">
+              <thead><tr><th scope="col">Kategori adı</th><th scope="col">İşlem</th></tr></thead>
+              <tbody id="category-rows"></tbody>
+            </table>
+          </div>
+          <p id="category-empty" class="muted" hidden>Henüz kategori yok.</p>
+        </section>
+
+        <section id="tedarikciler" class="master-panel" aria-labelledby="supplier-title">
+          <div class="section-heading">
+            <h2 id="supplier-title">Tedarikçiler</h2>
+            <span id="supplier-count" class="section-note"></span>
+          </div>
+          <p class="muted">Ürünleri hangi firmadan temin ettiğimizi gösterir.</p>
+          <form id="supplier-form">
+            <label for="supplier-name">Tedarikçi adı *</label>
+            <input id="supplier-name" name="tedarikci_adi" maxlength="150" required>
+            <label for="supplier-contact">İletişim</label>
+            <input id="supplier-contact" name="iletisim" maxlength="150"
+                   placeholder="E-posta veya telefon">
+            <div class="master-form-actions">
+              <button id="supplier-save" class="primary-button" type="submit">Tedarikçi ekle</button>
+              <button id="supplier-cancel" class="text-button" type="button" hidden>Vazgeç</button>
+            </div>
+          </form>
+          <p id="supplier-message" class="form-message" role="status" aria-live="polite"></p>
+          <div class="master-table-wrap">
+            <table class="master-table">
+              <thead><tr><th scope="col">Firma</th><th scope="col">İletişim</th><th scope="col">İşlem</th></tr></thead>
+              <tbody id="supplier-rows"></tbody>
+            </table>
+          </div>
+          <p id="supplier-empty" class="muted" hidden>Henüz tedarikçi yok.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

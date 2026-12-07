@@ -35,6 +35,8 @@ class ProjectControllerTest {
         String lockSql;
         Object[] lockArgs;
         @Override
+        public void execute(String sql) { assertEquals("SELECT pg_advisory_xact_lock(743001)", sql); }
+        @Override
         public <T> List<T> queryForList(String sql, Class<T> type, Object... args) {
             lockSql = sql; lockArgs = args;
             return eligibleDelete ? List.of(type.cast(15)) : List.of();
