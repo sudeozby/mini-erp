@@ -31,10 +31,12 @@ Durdurmak için `Ctrl+C` kullan.
 - `GET /api/urunler`: Ürünleri kategori, tedarikçi, fiyat ve stok bilgileriyle listele.
 - `GET /api/urunler/secenekler`: Ürün formu için kategori ve tedarikçi seçenekleri.
 - `POST /api/urunler`, `PUT /api/urunler/{id}`, `DELETE /api/urunler/{id}`: Ürün ekle, güncelle ve sil.
+- `GET /api/kategoriler`, `POST /api/kategoriler`, `PUT /api/kategoriler/{id}`, `DELETE /api/kategoriler/{id}`: Kategori yönetimi.
+- `GET /api/tedarikciler`, `POST /api/tedarikciler`, `PUT /api/tedarikciler/{id}`, `DELETE /api/tedarikciler/{id}`: Tedarikçi yönetimi.
 
 Deneme hesapları: `admin`, `proje1`, `depo1`, `saha1`. Yerel test şifreleri: `12345`.
 
-Sunucu yeniden başlatılınca tekrar giriş gerekir. Ürün işlemleri UTF8 veritabanı gerektirir; SQL_ASCII veritabanında API açıklayıcı bir hata döndürür.
+Sunucu yeniden başlatılınca tekrar giriş gerekir. Ürün, kategori ve tedarikçi işlemleri UTF8 veritabanı gerektirir; SQL_ASCII veritabanında API açıklayıcı bir hata döndürür.
 
 ## Giriş ekranı
 
@@ -61,6 +63,23 @@ Yönetici (`admin`) veya depo sorumlusu (`depo1`) hesabıyla giriş yapıp menü
 ```
 
 Bu testler gerçek veritabanını değiştirmeden rol, stok, doğrulama ve silme kurallarını kontrol eder. Gerçek trigger ve veritabanı bağlantısı ayrıca yerel PostgreSQL üzerinde sınanmalıdır.
+
+## Kategori ve tedarikçi yönetimi
+
+`admin` veya `depo1` ile giriş yapınca menüdeki **Kategoriler** ve **Tedarikçiler** kartları <http://127.0.0.1:8080/tanimlar.html> sayfasının ilgili bölümünü açar. Bu sayfa `/api/kategoriler` ve `/api/tedarikciler` uçlarıyla kayıtları listeler, ekler, düzenler ve siler.
+
+- `kategoriler`: `id` ve benzersiz `kategori_adi` tutar. `urunler.kategori_id` bu kimliğe bağlanır.
+- `tedarikciler`: `id`, benzersiz `tedarikci_adi` ve isteğe bağlı `iletisim` tutar. `urunler.tedarikci_id` bu kimliğe bağlanır.
+- Kullanılmayan bir kategori veya tedarikçi silinebilir. Ürüne bağlı olan kayıt silinirse ürünün sınıflandırma/tedarik bilgisi kaybolacağı için API `409` döndürür; önce ürün bağlantısı değiştirilmelidir.
+- Yeni kategori veya tedarikçi, ürün formundaki seçim listesinde sayfa yenilenince görünür. Bu işlemler ürün stoğunu değiştirmez.
+
+Controller davranış testleri gerçek veritabanına yazmadan çalışır:
+
+```powershell
+.\mvnw.cmd -Dtest=CategoryControllerTest,SupplierControllerTest test
+```
+
+Yerel PostgreSQL denemesinde her iki tabloda geçici kayıt ekleme, güncelleme ve silme; bağlı kayıtları silmenin `409` ile reddi doğrulandı. Deneme kayıtları kaldırıldı.
 
 ## Müşteri yönetimi
 

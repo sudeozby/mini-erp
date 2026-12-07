@@ -9,7 +9,7 @@ const message = document.querySelector("#dashboard-message");
 const menus = {
   ADMIN: {
     title: "Yönetici",
-    modules: ["Projeler", "Müşteriler", "Ürünler", "Satın Alma", "Kullanıcılar", "Sistem Logları"]
+    modules: ["Projeler", "Müşteriler", "Ürünler", "Kategoriler", "Tedarikçiler", "Satın Alma", "Kullanıcılar", "Sistem Logları"]
   },
   PROJE_UZMANI: {
     title: "Proje uzmanı",
@@ -25,6 +25,13 @@ const menus = {
   }
 };
 
+const activeModules = {
+  "Müşteriler": { href: "/musteriler.html", detail: "Firma kayıtlarını yönetin." },
+  "Ürünler": { href: "/urunler.html", detail: "Ürünleri görüntüle, ekle, düzenle ve sil." },
+  "Kategoriler": { href: "/tanimlar.html#kategoriler", detail: "Ürün kategorilerini yönetin." },
+  "Tedarikçiler": { href: "/tanimlar.html#tedarikciler", detail: "Ürün tedarikçilerini yönetin." }
+};
+
 function showMenu(user) {
   const menu = menus[user.rol];
   if (!menu) {
@@ -34,23 +41,18 @@ function showMenu(user) {
   welcomeHeading.textContent = "Merhaba, " + user.ad_soyad;
   userRole.textContent = menu.title;
   for (const title of menu.modules) {
-    // Urun yonetimi yalnizca bu iki rolun menusunde bulunur.
-    const isProductLink = title === "Ürünler";
-    const isCustomerLink = title === "Müşteriler";
-    const isLink = isProductLink || isCustomerLink;
-    const card = document.createElement(isLink ? "a" : "article");
-    card.className = isLink ? "module-card module-card-link" : "module-card";
-    if (isLink) {
-      card.href = isProductLink ? "/urunler.html" : "/musteriler.html";
+    const active = activeModules[title];
+    const card = document.createElement(active ? "a" : "article");
+    card.className = active ? "module-card module-card-link" : "module-card";
+    if (active) {
+      card.href = active.href;
     } else {
       card.setAttribute("aria-disabled", "true");
     }
     const heading = document.createElement("h3");
     heading.textContent = title;
     const detail = document.createElement("p");
-    detail.textContent = isProductLink
-      ? "Ürünleri görüntüle, ekle, düzenle ve sil."
-      : isCustomerLink ? "Firma kayıtlarını yönetin." : "Bu modül hazırlanıyor.";
+    detail.textContent = active ? active.detail : "Bu modül hazırlanıyor.";
     card.append(heading, detail);
     moduleList.append(card);
   }
