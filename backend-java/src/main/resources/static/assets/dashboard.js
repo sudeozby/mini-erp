@@ -1,3 +1,4 @@
+import { openProjects } from "/assets/projects.js";
 const loading = document.querySelector("#page-loading");
 const dashboard = document.querySelector("#dashboard");
 const welcomeHeading = document.querySelector("#welcome-heading");
@@ -9,7 +10,7 @@ const message = document.querySelector("#dashboard-message");
 const menus = {
   ADMIN: {
     title: "Yönetici",
-    modules: ["Projeler", "Müşteriler", "Ürünler", "Kategoriler", "Tedarikçiler", "Satın Alma", "Kullanıcılar", "Sistem Logları"]
+    modules: ["Projeler", "Müşteriler", "Ürünler", "Kategoriler", "Tedarikçiler", "Stok Yönetimi", "Satın Alma", "Kullanıcılar", "Sistem Logları"]
   },
   PROJE_UZMANI: {
     title: "Proje uzmanı",
@@ -17,19 +18,12 @@ const menus = {
   },
   DEPO_SORUMLUSU: {
     title: "Depo sorumlusu",
-    modules: ["Ürünler", "Kategoriler", "Tedarikçiler", "Satın Alma"]
+    modules: ["Ürünler", "Kategoriler", "Tedarikçiler", "Stok Yönetimi", "Satın Alma"]
   },
   SAHA_EKIBI: {
     title: "Saha ekibi",
     modules: ["Onaylı Projeler", "Fiyatsız Malzeme Listesi", "Kurulum"]
   }
-};
-
-const activeModules = {
-  "Müşteriler": { href: "/musteriler.html", detail: "Firma kayıtlarını yönetin." },
-  "Ürünler": { href: "/urunler.html", detail: "Ürünleri görüntüle, ekle, düzenle ve sil." },
-  "Kategoriler": { href: "/tanimlar.html#kategoriler", detail: "Ürün kategorilerini yönetin." },
-  "Tedarikçiler": { href: "/tanimlar.html#tedarikciler", detail: "Ürün tedarikçilerini yönetin." }
 };
 
 function showMenu(user) {
@@ -41,18 +35,63 @@ function showMenu(user) {
   welcomeHeading.textContent = "Merhaba, " + user.ad_soyad;
   userRole.textContent = menu.title;
   for (const title of menu.modules) {
-    const active = activeModules[title];
-    const card = document.createElement(active ? "a" : "article");
-    card.className = active ? "module-card module-card-link" : "module-card";
-    if (active) {
-      card.href = active.href;
+    const card = document.createElement("article");
+    card.className = "module-card";
+    if (title === "Projeler") {
+      const open = document.createElement("button");
+      open.type = "button";
+      open.className = "text-button";
+      open.textContent = "Projeleri aç";
+      open.addEventListener("click", () => openProjects(user));
+      card.append(open);
     } else {
       card.setAttribute("aria-disabled", "true");
     }
     const heading = document.createElement("h3");
     heading.textContent = title;
     const detail = document.createElement("p");
-    detail.textContent = active ? active.detail : "Bu modül hazırlanıyor.";
+    detail.textContent = title === "Projeler" ? "Projelerinizi listeleyin ve yeni taslak oluşturun." : "Bu modül hazırlanıyor.";
+    if (title === "Müşteriler") {
+      card.removeAttribute("aria-disabled");
+      const link = document.createElement("a");
+      link.href = "/musteriler.html";
+      link.textContent = title;
+      heading.replaceChildren(link);
+      detail.textContent = "Firma kayıtlarını yönetin.";
+    }
+    if (["Onaylı Projeler", "Fiyatsız Malzeme Listesi", "Kurulum", "Fiyatlı Teklif"].includes(title)) {
+      card.removeAttribute("aria-disabled");
+      const link = document.createElement("a"); link.href="/proje-islemleri.html"; link.textContent=title;
+      heading.replaceChildren(link); detail.textContent="Proje işlemlerini açın.";
+    }
+    if (title === "Projeler") {
+      const link=document.createElement("a"); link.href="/proje-islemleri.html"; link.textContent="Ürünler, durum ve çıktılar"; card.append(link);
+    }
+    if (title === "Ürünler") {
+      card.removeAttribute("aria-disabled");
+      const link=document.createElement("a");link.href="/urunler.html";link.textContent=title;
+      heading.replaceChildren(link);detail.textContent="Ürün kayıtlarını yönetin.";
+    }
+    if (["Satın Alma", "Sistem Logları"].includes(title)) {
+      card.removeAttribute("aria-disabled");
+      const link=document.createElement("a");link.href=title === "Satın Alma" ? "/satin-alma.html" : "/islem-loglari.html";link.textContent=title;
+      heading.replaceChildren(link);detail.textContent=title === "Satın Alma" ? "Talepleri ve teslim almayı yönetin." : "Son işlemleri görüntüleyin.";
+    }
+    if (title === "Ürün Kataloğu") {
+      card.removeAttribute("aria-disabled");
+      const link=document.createElement("a");link.href="/urun-katalog.html";link.textContent=title;
+      heading.replaceChildren(link);detail.textContent="Ürün, fiyat ve stok bilgilerini inceleyin.";
+    }
+    if (["Kullanıcılar", "Stok Yönetimi"].includes(title)) {
+      card.removeAttribute("aria-disabled");
+      const link=document.createElement("a");link.href=title === "Kullanıcılar" ? "/kullanicilar.html" : "/stok.html";link.textContent=title;
+      heading.replaceChildren(link);detail.textContent=title === "Kullanıcılar" ? "Kullanıcıları, rolleri ve aktiflik durumunu yönetin." : "Stok girişi ve kritik stok durumunu takip edin.";
+    }
+    if (["Kategoriler", "Tedarikçiler"].includes(title)) {
+      card.removeAttribute("aria-disabled");
+      const link=document.createElement("a");link.href=title === "Kategoriler" ? "/tanimlar.html#kategoriler" : "/tanimlar.html#tedarikciler";link.textContent=title;
+      heading.replaceChildren(link);detail.textContent="Kategori ve tedarikçi kayıtlarını yönetin.";
+    }
     card.append(heading, detail);
     moduleList.append(card);
   }

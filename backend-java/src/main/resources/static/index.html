@@ -21,14 +21,30 @@
       <div class="welcome">
         <p class="eyebrow">ÇALIŞMA ALANI</p>
         <h1 id="welcome-heading"></h1>
-        <p>Bu menü hesabınızın rolüne göre düzenlenir. Modüller hazırlandıkça buradan açılacak.</p>
+        <p>Bu menü hesabınızın rolüne göre düzenlenir. Yetkili olduğunuz işlemleri buradan açabilirsiniz.</p>
       </div>
       <section aria-labelledby="modules-heading">
         <div class="section-heading">
           <h2 id="modules-heading">Modüller</h2>
-          <span class="section-note">Geliştirme aşamasında</span>
+          <span class="section-note">Rolünüze açık işlemler</span>
         </div>
         <div id="module-list" class="module-grid"></div>
+      </section>
+      <section id="projects-panel" class="projects-panel" aria-labelledby="projects-heading" hidden>
+        <div class="section-heading"><h2 id="projects-heading">Projeler</h2><button id="projects-refresh" class="text-button" type="button">Listeyi yenile</button></div>
+        <p id="projects-scope" class="muted"></p>
+        <p id="projects-message" role="status" aria-live="polite"></p>
+        <div class="table-scroll"><table><thead><tr><th>Referans</th><th>Proje adı</th><th>Müşteri no</th><th>Durum</th><th>Toplam (TL)</th><th>İşlem</th></tr></thead><tbody id="projects-rows"></tbody></table></div>
+        <h3 id="project-form-heading">Yeni taslak proje</h3>
+        <form id="project-form">
+          <label for="project-name">Proje adı</label><input id="project-name" name="proje_adi" required maxlength="200">
+          <label for="project-customer">Müşteri</label><select id="project-customer" name="musteri_id" required disabled><option value="">Müşteri seçin</option></select>
+          <button id="customers-refresh" class="text-button" type="button">Müşteri listesini yenile</button>
+          <p id="project-customer-message" role="status" aria-live="polite"></p>
+          <button id="project-save" class="primary-button" type="submit">Taslak oluştur</button>
+          <button id="project-cancel" class="text-button" type="button" hidden>Düzenlemeden vazgeç</button>
+        </form>
+        <p id="project-form-message" class="form-message" role="status" aria-live="polite"></p>
       </section>
       <p id="dashboard-message" class="form-message" role="alert" aria-live="polite"></p>
     </div>
