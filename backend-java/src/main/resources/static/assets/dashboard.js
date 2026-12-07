@@ -34,21 +34,23 @@ function showMenu(user) {
   welcomeHeading.textContent = "Merhaba, " + user.ad_soyad;
   userRole.textContent = menu.title;
   for (const title of menu.modules) {
-    const card = document.createElement("article");
-    card.className = "module-card";
-    const heading = document.createElement("h3");
-    const detail = document.createElement("p");
-    if (title === "Müşteriler") {
-      const link = document.createElement("a");
-      link.href = "/musteriler.html";
-      link.textContent = title;
-      heading.append(link);
-      detail.textContent = "Firma kayıtlarını yönetin.";
+    // Urun yonetimi yalnizca bu iki rolun menusunde bulunur.
+    const isProductLink = title === "Ürünler";
+    const isCustomerLink = title === "Müşteriler";
+    const isLink = isProductLink || isCustomerLink;
+    const card = document.createElement(isLink ? "a" : "article");
+    card.className = isLink ? "module-card module-card-link" : "module-card";
+    if (isLink) {
+      card.href = isProductLink ? "/urunler.html" : "/musteriler.html";
     } else {
       card.setAttribute("aria-disabled", "true");
-      heading.textContent = title;
-      detail.textContent = "Bu modül hazırlanıyor.";
     }
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    const detail = document.createElement("p");
+    detail.textContent = isProductLink
+      ? "Ürünleri görüntüle, ekle, düzenle ve sil."
+      : isCustomerLink ? "Firma kayıtlarını yönetin." : "Bu modül hazırlanıyor.";
     card.append(heading, detail);
     moduleList.append(card);
   }
