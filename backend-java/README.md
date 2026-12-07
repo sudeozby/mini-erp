@@ -61,3 +61,17 @@ Yönetici (`admin`) veya depo sorumlusu (`depo1`) hesabıyla giriş yapıp menü
 ```
 
 Bu testler gerçek veritabanını değiştirmeden rol, stok, doğrulama ve silme kurallarını kontrol eder. Gerçek trigger ve veritabanı bağlantısı ayrıca yerel PostgreSQL üzerinde sınanmalıdır.
+
+## Müşteri yönetimi
+
+Giriş yaptıktan sonra /musteriler.html ekranını aç. Admin ve Proje Uzmanı
+müşterileri listeleyebilir, ekleyebilir ve güncelleyebilir. Silme yalnızca
+Admin için açıktır; projede kullanılan müşteri silinmez.
+
+- GET /api/musteriler: Müşterileri listeler; proje formu id ve firma_adi alanlarını kullanır.
+- POST /api/musteriler: Müşteri ekler.
+- PUT /api/musteriler/{id}: Müşteriyi günceller.
+- DELETE /api/musteriler/{id}: Müşteriyi siler; projede kullanılıyorsa 409 döner.
+
+Müşteri API'si UTF8 veritabanı gerektirir. Eski SQL_ASCII veritabanındaki
+müşterileri değiştirmeden önce ayrı UTF8 veritabanına taşıyıp doğrulayın.

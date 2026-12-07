@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Müşteriler | Mini-ERP</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script type="module" src="/assets/customers.js"></script>
+</head>
+<body class="dashboard-page">
+  <p id="page-loading" class="page-loading" role="status">Oturum kontrol ediliyor…</p>
+  <main id="customers-page" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">M</span><span>Mini-ERP</span></div>
+      <a class="text-button" href="/index.html">Menüye dön</a>
+    </header>
+    <div class="dashboard-content">
+      <div class="welcome">
+        <p class="eyebrow">MÜŞTERİ YÖNETİMİ</p>
+        <h1>Firmalar ve iletişim bilgileri</h1>
+        <p>Buradaki firmalar proje oluştururken seçilebilir.</p>
+      </div>
+      <div class="customer-layout">
+        <!-- Aynı form yeni kayıt ve mevcut kayıt güncellemesi için kullanılır. -->
+        <section class="customer-panel" aria-labelledby="customer-form-title">
+          <h2 id="customer-form-title">Yeni müşteri</h2>
+          <form id="customer-form">
+            <label for="firma_adi">Firma adı *</label>
+            <input id="firma_adi" name="firma_adi" maxlength="150" required>
+            <label for="yetkili_kisi">Yetkili kişi</label>
+            <input id="yetkili_kisi" name="yetkili_kisi" maxlength="100">
+            <label for="telefon">Telefon</label>
+            <input id="telefon" name="telefon" type="tel" maxlength="20">
+            <label for="eposta">E-posta</label>
+            <input id="eposta" name="eposta" type="email" maxlength="100">
+            <label for="sehir">Şehir</label>
+            <input id="sehir" name="sehir" maxlength="50">
+            <div class="customer-form-actions">
+              <button id="save-button" class="primary-button" type="submit">Müşteri ekle</button>
+              <button id="cancel-button" class="text-button" type="button" hidden>Vazgeç</button>
+            </div>
+          </form>
+        </section>
+        <section class="customer-panel" aria-labelledby="customer-list-title">
+          <!-- Satırlar, /api/musteriler yanıtından customers.js tarafından oluşturulur. -->
+          <h2 id="customer-list-title">Kayıtlı müşteriler</h2>
+          <p id="customer-message" class="form-message" role="status" aria-live="polite"></p>
+          <div class="customer-table-wrap">
+            <table class="customer-table">
+              <thead>
+                <tr><th>Firma</th><th>Yetkili</th><th>Telefon</th><th>E-posta</th><th>Şehir</th><th>İşlem</th></tr>
+              </thead>
+              <tbody id="customer-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

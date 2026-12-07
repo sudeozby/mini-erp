@@ -36,10 +36,12 @@ function showMenu(user) {
   for (const title of menu.modules) {
     // Urun yonetimi yalnizca bu iki rolun menusunde bulunur.
     const isProductLink = title === "Ürünler";
-    const card = document.createElement(isProductLink ? "a" : "article");
-    card.className = isProductLink ? "module-card module-card-link" : "module-card";
-    if (isProductLink) {
-      card.href = "/urunler.html";
+    const isCustomerLink = title === "Müşteriler";
+    const isLink = isProductLink || isCustomerLink;
+    const card = document.createElement(isLink ? "a" : "article");
+    card.className = isLink ? "module-card module-card-link" : "module-card";
+    if (isLink) {
+      card.href = isProductLink ? "/urunler.html" : "/musteriler.html";
     } else {
       card.setAttribute("aria-disabled", "true");
     }
@@ -48,7 +50,7 @@ function showMenu(user) {
     const detail = document.createElement("p");
     detail.textContent = isProductLink
       ? "Ürünleri görüntüle, ekle, düzenle ve sil."
-      : "Bu modül hazırlanıyor.";
+      : isCustomerLink ? "Firma kayıtlarını yönetin." : "Bu modül hazırlanıyor.";
     card.append(heading, detail);
     moduleList.append(card);
   }

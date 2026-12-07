@@ -9,7 +9,8 @@ Proje Bazlı Stok ve Tedarik Yönetim Sistemi — ders projesi.
 - Veritabanı, örnek veriler ve ER diyagramı hazır.
 - Giriş ekranı, oturum kontrolü, çıkış, rol bazlı temel menü ve API test ekranı hazır.
 - Ürün listeleme, ekleme, güncelleme ve silme Java API'sinde ve ürün ekranında hazır.
-- Müşteri CRUD'u ayrı geliştirme dalında; proje tarafında mevcut API kapsamı genişletiliyor.
+- Müşteri ekleme, listeleme, güncelleme ve silme Java API ve ekran üzerinden hazır.
+- Proje listeleme ve taslak oluşturma API'leri hazır; diğer proje işlemleri geliştirme aşamasında.
 
 ## Klasörler
 
