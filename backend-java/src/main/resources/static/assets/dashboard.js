@@ -26,6 +26,7 @@ const menus = {
 };
 
 const activeModules = {
+  "Müşteriler": { href: "/musteriler.html", detail: "Firma kayıtlarını yönetin." },
   "Ürünler": { href: "/urunler.html", detail: "Ürünleri görüntüle, ekle, düzenle ve sil." },
   "Kategoriler": { href: "/tanimlar.html#kategoriler", detail: "Ürün kategorilerini yönetin." },
   "Tedarikçiler": { href: "/tanimlar.html#tedarikciler", detail: "Ürün tedarikçilerini yönetin." }
