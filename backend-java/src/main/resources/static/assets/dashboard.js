@@ -34,13 +34,21 @@ function showMenu(user) {
   welcomeHeading.textContent = "Merhaba, " + user.ad_soyad;
   userRole.textContent = menu.title;
   for (const title of menu.modules) {
-    const card = document.createElement("article");
-    card.className = "module-card";
-    card.setAttribute("aria-disabled", "true");
+    // Urun yonetimi yalnizca bu iki rolun menusunde bulunur.
+    const isProductLink = title === "Ürünler";
+    const card = document.createElement(isProductLink ? "a" : "article");
+    card.className = isProductLink ? "module-card module-card-link" : "module-card";
+    if (isProductLink) {
+      card.href = "/urunler.html";
+    } else {
+      card.setAttribute("aria-disabled", "true");
+    }
     const heading = document.createElement("h3");
     heading.textContent = title;
     const detail = document.createElement("p");
-    detail.textContent = "Bu modül hazırlanıyor.";
+    detail.textContent = isProductLink
+      ? "Ürünleri görüntüle, ekle, düzenle ve sil."
+      : "Bu modül hazırlanıyor.";
     card.append(heading, detail);
     moduleList.append(card);
   }

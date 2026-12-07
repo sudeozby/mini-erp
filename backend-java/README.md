@@ -28,10 +28,13 @@ Durdurmak için `Ctrl+C` kullan.
 - `POST /api/login`: Giriş.
 - `GET /api/me`: Oturumdaki kullanıcı.
 - `POST /api/logout`: Çıkış.
+- `GET /api/urunler`: Ürünleri kategori, tedarikçi, fiyat ve stok bilgileriyle listele.
+- `GET /api/urunler/secenekler`: Ürün formu için kategori ve tedarikçi seçenekleri.
+- `POST /api/urunler`, `PUT /api/urunler/{id}`, `DELETE /api/urunler/{id}`: Ürün ekle, güncelle ve sil.
 
 Deneme hesapları: `admin`, `proje1`, `depo1`, `saha1`. Yerel test şifreleri: `12345`.
 
-Sunucu yeniden başlatılınca tekrar giriş gerekir. Sude'nin eski SQL_ASCII veritabanındaki metin sorunu devam ediyor; yeni UTF8 kurulumunda Java UTF8 okuma yolunu kullanır.
+Sunucu yeniden başlatılınca tekrar giriş gerekir. Ürün işlemleri UTF8 veritabanı gerektirir; SQL_ASCII veritabanında API açıklayıcı bir hata döndürür.
 
 ## Giriş ekranı
 
@@ -39,4 +42,22 @@ Sunucu açıkken http://127.0.0.1:8080/login.html adresinden giriş yap.
 Başarılı girişte http://127.0.0.1:8080/index.html açılır. Ekranlar
 Java sunucusuyla aynı adreste çalıştığı için oturum çerezi API isteklerine
 otomatik eklenir. Menüde henüz geliştirilmemiş modüller yalnızca bilgi
-amaçlı gösterilir; gerçek işlem yetkileri ileride Java API'sinde uygulanır.
+amaçlı gösterilir; ürün işlemlerinin yetkileri Java API'sinde de denetlenir.
+
+## Ürün yönetimi
+
+Yönetici (`admin`) veya depo sorumlusu (`depo1`) hesabıyla giriş yapıp menüde **Ürünler** kartını aç. Sayfanın doğrudan adresi <http://127.0.0.1:8080/urunler.html>.
+
+- Formdaki kategori ve tedarikçi listeleri veritabanındaki `kategoriler` ve `tedarikciler` tablolarından gelir. Boş bırakılabilirler.
+- Yeni ürün `mevcut_stok = 0` ile açılır. Ürün düzenleme formu stok miktarını değiştirmez; stok girişi ayrı bir iş akışıdır.
+- Fiyat değiştirilirse `trg_urun_fiyat_log` tetikleyicisi değişimi `islem_loglari` tablosuna kaydeder.
+- `proje_kalemleri` veya `satin_alma_talepleri` içinde kullanılan ürün silinemez. Böylece proje ve satın alma kayıtları korunur.
+- Proje uzmanı ile saha ekibinin ürün yönetimi API'sine erişimi yoktur. Menüde görülen proje uzmanı **Ürün Kataloğu** ayrı bir işlevdir.
+
+Ürün API davranış testleri için `backend-java` klasöründe şu komutu çalıştır:
+
+```powershell
+.\mvnw.cmd -Dtest=ProductControllerTest test
+```
+
+Bu testler gerçek veritabanını değiştirmeden rol, stok, doğrulama ve silme kurallarını kontrol eder. Gerçek trigger ve veritabanı bağlantısı ayrıca yerel PostgreSQL üzerinde sınanmalıdır.
