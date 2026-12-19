@@ -1,17 +1,22 @@
-# Java sunucusu
+# Java uygulaması
 
 ## Kurulum ve çalıştırma
 
-1. Java JDK 21 veya üzeri ve PostgreSQL kurulu olmalı. Ayrıca Maven kurmana gerek yok; ilk çalıştırmada internet gerekir.
-2. Veritabanı zaten kuruluysa tekrar kurma. Yeni bilgisayarda `proje_erd` adlı UTF8 veritabanı oluştur; önce `db/schema.sql`, sonra `db/seed.sql` çalıştır.
-3. Proje ana klasöründen:
+1. Java JDK 21 veya üzeri ve PostgreSQL gerekir. Maven Wrapper projeye dahildir; ilk kullanımda internet gerekir.
+2. Mevcut UTF8 veritabanın hazırsa yeniden kurma. Yalnızca yeni ve boş bir UTF8 veritabanı kurarken önce `db/schema.sql`, ardından `db/seed.sql` çalıştırılır. Sunucu bu dosyaları otomatik çalıştırmaz.
+3. Proje ana klasöründen Java klasörüne geç:
 
 ```powershell
 cd backend-java
+```
+
+`local.properties` henüz yoksa örnek dosyayı kopyala:
+
+```powershell
 Copy-Item local.properties.example local.properties
 ```
 
-Kopyalama komutunu yalnızca `local.properties` henüz yoksa kullan. Bu dosyaya kendi bağlantı bilgilerini yaz. `DB_NAME=proje_erd` olmalı; şifrenin etrafına tırnak ekleme. Dosya Git'e gönderilmez.
+Bu dosyaya kendi PostgreSQL bağlantı bilgilerini yaz. `DB_NAME`, kullandığın UTF8 veritabanının gerçek adı olmalıdır (`proje_erd_utf8` veya yeni kurulumda seçtiğin ad). Şifrenin etrafına tırnak ekleme. `local.properties` Git'e gönderilmez.
 
 4. Sunucuyu başlat:
 
@@ -19,78 +24,46 @@ Kopyalama komutunu yalnızca `local.properties` henüz yoksa kullan. Bu dosyaya 
 .\mvnw.cmd spring-boot:run
 ```
 
-Durdurmak için `Ctrl+C` kullan.
+Durdurmak için `Ctrl+C` kullan. Sunucu yeniden başlayınca tekrar giriş gerekir.
 
-## Test ekranı
+## Ekranlar ve roller
 
-<http://127.0.0.1:8080/docs>
+Adreslerin başı `http://127.0.0.1:8080` şeklindedir.
 
-- `POST /api/login`: Giriş.
-- `GET /api/me`: Oturumdaki kullanıcı.
-- `POST /api/logout`: Çıkış.
-- `GET /api/urunler`: Ürünleri kategori, tedarikçi, fiyat ve stok bilgileriyle listele.
-- `GET /api/urunler/secenekler`: Ürün formu için kategori ve tedarikçi seçenekleri.
-- `POST /api/urunler`, `PUT /api/urunler/{id}`, `DELETE /api/urunler/{id}`: Ürün ekle, güncelle ve sil.
-- `GET /api/kategoriler`, `POST /api/kategoriler`, `PUT /api/kategoriler/{id}`, `DELETE /api/kategoriler/{id}`: Kategori yönetimi.
-- `GET /api/tedarikciler`, `POST /api/tedarikciler`, `PUT /api/tedarikciler/{id}`, `DELETE /api/tedarikciler/{id}`: Tedarikçi yönetimi.
+| Ekran | Adres | Yetki |
+| --- | --- | --- |
+| Giriş / ana menü | `/login.html`, `/index.html` | Tüm hesaplar |
+| Müşteriler | `/musteriler.html` | Admin ve proje uzmanı; silme yalnız admin |
+| Ürünler | `/urunler.html` | Admin ve depo sorumlusu |
+| Kategori ve tedarikçiler | `/tanimlar.html` | Admin ve depo sorumlusu |
+| Stok ve kritik stok | `/stok.html` | Admin ve depo sorumlusu |
+| Satın alma talepleri | `/satin-alma.html` | Admin ve depo sorumlusu |
+| Kullanıcılar | `/kullanicilar.html` | Yalnız admin |
+| İşlem kayıtları | `/islem-loglari.html` | Yalnız admin |
+| Ürün kataloğu | `/urun-katalog.html` | Admin ve proje uzmanı |
+| Proje oluşturma / taslak düzenleme | Ana menüde Projeler | Admin ve proje uzmanı; uzman kendi projelerini yönetir |
+| Proje kalemleri, durum ve çıktılar | `/proje-islemleri.html` | Admin ve proje uzmanı; saha ekibi onaylı/tamamlanmış projelerin fiyatsız listesini görür ve onaylı kurulumu tamamlar |
+| API test ekranı | `/docs` | İşlem yetkileri API'de kontrol edilir |
 
-Deneme hesapları: `admin`, `proje1`, `depo1`, `saha1`. Yerel test şifreleri: `12345`.
+Örnek verilerde `admin`, `proje1`, `depo1`, `saha1` hesapları bulunur; örnek şifreleri `12345`tir. Yeni kullanıcı oluştururken şifre en az 8 karakter olmalıdır. Şifreler PBKDF2 özeti olarak saklanır.
 
-Sunucu yeniden başlatılınca tekrar giriş gerekir. Ürün, kategori ve tedarikçi işlemleri UTF8 veritabanı gerektirir; SQL_ASCII veritabanında API açıklayıcı bir hata döndürür.
+## Temel iş kuralları
 
-## Giriş ekranı
+- Oturum, rol, proje sahipliği ve durum kontrolleri Java API'sinde yapılır. Saha ekibine fiyat alanları gönderilmez.
+- Ürünler sıfır stokla açılır. Ürün düzenleme stok miktarını değiştirmez; açıklamalı stok girişi ayrı ekrandadır.
+- Taslak projeye ürün eklenince stok düşer. Adet değişiminde fark işlenir; kalem silme veya proje iptalinde stok bir kez iade edilir.
+- Stok kritik eşiğin altına düşünce trigger talep oluşturur; bekleyen talep varsa ikincisini açmaz.
+- Satın alma onayı ürünün teslim alınmasıdır: yordam stoğu artırır ve log oluşturur. Aynı talep tekrar onaylanamaz. Bu teslimat için ayrıca stok girişi yapılmaz.
+- Onaylı projede kalemler değiştirilemez. Onaylı projeyi yalnız admin iptal edebilir; tamamlanan proje kapalıdır. Yalnız boş taslak silinebilir.
+- İlişkili müşteri, ürün, kategori, tedarikçi ve proje sahibi kullanıcı korunur. Kendi admin hesabını kapatma/silme ve son aktif admin'i kaldırma engellenir.
+- Fiyatlı teklif ve fiyatsız listede “Yazdır / PDF olarak kaydet” kullanılır. İşlem düğmeleri, sayfa başlığı ve durum mesajı yazdırmada gizlenir; proje/çıktı başlığı korunur.
 
-Sunucu açıkken http://127.0.0.1:8080/login.html adresinden giriş yap.
-Başarılı girişte http://127.0.0.1:8080/index.html açılır. Ekranlar
-Java sunucusuyla aynı adreste çalıştığı için oturum çerezi API isteklerine
-otomatik eklenir. Menüde henüz geliştirilmemiş modüller yalnızca bilgi
-amaçlı gösterilir; ürün işlemlerinin yetkileri Java API'sinde de denetlenir.
+## Kontroller
 
-## Ürün yönetimi
-
-Yönetici (`admin`) veya depo sorumlusu (`depo1`) hesabıyla giriş yapıp menüde **Ürünler** kartını aç. Sayfanın doğrudan adresi <http://127.0.0.1:8080/urunler.html>.
-
-- Formdaki kategori ve tedarikçi listeleri veritabanındaki `kategoriler` ve `tedarikciler` tablolarından gelir. Boş bırakılabilirler.
-- Yeni ürün `mevcut_stok = 0` ile açılır. Ürün düzenleme formu stok miktarını değiştirmez; stok girişi ayrı bir iş akışıdır.
-- Fiyat değiştirilirse `trg_urun_fiyat_log` tetikleyicisi değişimi `islem_loglari` tablosuna kaydeder.
-- `proje_kalemleri` veya `satin_alma_talepleri` içinde kullanılan ürün silinemez. Böylece proje ve satın alma kayıtları korunur.
-- Proje uzmanı ile saha ekibinin ürün yönetimi API'sine erişimi yoktur. Menüde görülen proje uzmanı **Ürün Kataloğu** ayrı bir işlevdir.
-
-Ürün API davranış testleri için `backend-java` klasöründe şu komutu çalıştır:
-
-```powershell
-.\mvnw.cmd -Dtest=ProductControllerTest test
-```
-
-Bu testler gerçek veritabanını değiştirmeden rol, stok, doğrulama ve silme kurallarını kontrol eder. Gerçek trigger ve veritabanı bağlantısı ayrıca yerel PostgreSQL üzerinde sınanmalıdır.
-
-## Kategori ve tedarikçi yönetimi
-
-`admin` veya `depo1` ile giriş yapınca menüdeki **Kategoriler** ve **Tedarikçiler** kartları <http://127.0.0.1:8080/tanimlar.html> sayfasının ilgili bölümünü açar. Bu sayfa `/api/kategoriler` ve `/api/tedarikciler` uçlarıyla kayıtları listeler, ekler, düzenler ve siler.
-
-- `kategoriler`: `id` ve benzersiz `kategori_adi` tutar. `urunler.kategori_id` bu kimliğe bağlanır.
-- `tedarikciler`: `id`, benzersiz `tedarikci_adi` ve isteğe bağlı `iletisim` tutar. `urunler.tedarikci_id` bu kimliğe bağlanır.
-- Kullanılmayan bir kategori veya tedarikçi silinebilir. Ürüne bağlı olan kayıt silinirse ürünün sınıflandırma/tedarik bilgisi kaybolacağı için API `409` döndürür; önce ürün bağlantısı değiştirilmelidir.
-- Yeni kategori veya tedarikçi, ürün formundaki seçim listesinde sayfa yenilenince görünür. Bu işlemler ürün stoğunu değiştirmez.
-
-Controller davranış testleri gerçek veritabanına yazmadan çalışır:
+Java klasöründe, gerçek veritabanına bağlanmayan controller ve şifre testleri:
 
 ```powershell
-.\mvnw.cmd -Dtest=CategoryControllerTest,SupplierControllerTest test
+.\mvnw.cmd "-Dtest=*ControllerTest,PasswordHasherTest,PasswordVerifierTest" test
 ```
 
-Yerel PostgreSQL denemesinde her iki tabloda geçici kayıt ekleme, güncelleme ve silme; bağlı kayıtları silmenin `409` ile reddi doğrulandı. Deneme kayıtları kaldırıldı.
-
-## Müşteri yönetimi
-
-Giriş yaptıktan sonra /musteriler.html ekranını aç. Admin ve Proje Uzmanı
-müşterileri listeleyebilir, ekleyebilir ve güncelleyebilir. Silme yalnızca
-Admin için açıktır; projede kullanılan müşteri silinmez.
-
-- GET /api/musteriler: Müşterileri listeler; proje formu id ve firma_adi alanlarını kullanır.
-- POST /api/musteriler: Müşteri ekler.
-- PUT /api/musteriler/{id}: Müşteriyi günceller.
-- DELETE /api/musteriler/{id}: Müşteriyi siler; projede kullanılıyorsa 409 döner.
-
-Müşteri API'si UTF8 veritabanı gerektirir. Eski SQL_ASCII veritabanındaki
-müşterileri değiştirmeden önce ayrı UTF8 veritabanına taşıyıp doğrulayın.
+Gerçek trigger, yordam, view ve proje → stok düşüşü → talep → satın alma onayı → stok artışı akışı ayrı test veritabanında denenmelidir. Bağlantı bilgileri değiştirilmeden önce hangi veritabanının kullanıldığı kontrol edilmelidir.
