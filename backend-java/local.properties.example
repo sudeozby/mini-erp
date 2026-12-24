@@ -1,0 +1,7 @@
+# Kendi bilgisayarindaki PostgreSQL bilgilerini yaz.
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=proje_erd
+DB_USER=postgres
+# Properties dosyasinda degerin etrafina tirnak ekleme.
+DB_PASS=

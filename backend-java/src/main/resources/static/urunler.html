@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ürünler | Mini-ERP</title>
+  <link rel="stylesheet" href="/assets/app.css?v=2">
+  <script type="module" src="/assets/products.js"></script>
+<script type="module" src="/assets/shell.js?v=2"></script></head>
+<body class="dashboard-page">
+  <p id="page-loading" class="page-loading" role="status">Oturum kontrol ediliyor…</p>
+  <main id="products-page" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">M</span><span>Mini-ERP</span></div>
+      <div class="topbar-actions">
+        <span id="user-role" class="role-badge"></span>
+        <a class="text-button" href="/index.html">Menüye dön</a>
+      </div>
+    </header>
+
+    <div class="dashboard-content">
+      <div class="welcome">
+        <p class="eyebrow">ÜRÜN YÖNETİMİ</p>
+        <h1>Ürünler ve stok durumu</h1>
+        <p>Ürün bilgilerini burada yönetin. Stok miktarı ürün formundan değiştirilmez; stok hareketleri ayrı işlemle kaydedilir.</p>
+      </div>
+
+      <div class="product-layout">
+        <section class="product-panel" aria-labelledby="product-form-title">
+          <h2 id="product-form-title">Yeni ürün</h2>
+          <!-- Aynı form ekleme ve düzenleme için kullanılır. Düzenlenen id'yi products.js tutar. -->
+          <form id="product-form">
+            <label for="urun_kodu">Ürün kodu *</label>
+            <input id="urun_kodu" name="urun_kodu" maxlength="50" required autocomplete="off">
+
+            <label for="urun_adi">Ürün adı *</label>
+            <input id="urun_adi" name="urun_adi" maxlength="150" required>
+
+            <label for="kategori_id">Kategori</label>
+            <select id="kategori_id" name="kategori_id">
+              <option value="">Kategori seçilmedi</option>
+            </select>
+
+            <label for="tedarikci_id">Tedarikçi</label>
+            <select id="tedarikci_id" name="tedarikci_id">
+              <option value="">Tedarikçi seçilmedi</option>
+            </select>
+
+            <label for="birim_fiyat">Birim fiyat (TL) *</label>
+            <input id="birim_fiyat" name="birim_fiyat" type="number" min="0" max="9999999999.99"
+                   step="0.01" inputmode="decimal" required>
+
+            <label for="kritik_esik">Kritik stok eşiği *</label>
+            <input id="kritik_esik" name="kritik_esik" type="number" min="0" step="1" value="10" required>
+
+            <p class="muted">Yeni ürün sıfır stokla açılır. Kritik eşik, düşük stok uyarısında kullanılır.</p>
+            <div class="product-form-actions">
+              <button id="save-button" class="primary-button" type="submit">Ürün ekle</button>
+              <button id="cancel-button" class="text-button" type="button" hidden>Vazgeç</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="product-panel" aria-labelledby="product-list-title">
+          <div class="section-heading">
+            <h2 id="product-list-title">Kayıtlı ürünler</h2>
+            <span id="product-count" class="section-note"></span>
+          </div>
+          <p id="product-message" class="form-message" role="status" aria-live="polite"></p>
+          <!-- Liste /api/urunler yanıtıyla products.js tarafından doldurulacak. -->
+          <div class="product-table-wrap">
+            <table class="product-table">
+              <thead>
+                <tr>
+                  <th scope="col">Kod</th>
+                  <th scope="col">Ürün</th>
+                  <th scope="col">Kategori</th>
+                  <th scope="col">Tedarikçi</th>
+                  <th scope="col">Fiyat</th>
+                  <th scope="col">Stok / eşik</th>
+                  <th scope="col">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="product-rows"></tbody>
+            </table>
+          </div>
+          <p id="product-empty" class="muted" hidden>Henüz ürün kaydı yok.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
