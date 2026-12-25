@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kategori ve tedarikçiler | Mini-ERP</title>
-  <link rel="stylesheet" href="/assets/app.css?v=2">
-  <script type="module" src="/assets/master-data.js"></script>
-<script type="module" src="/assets/shell.js?v=2"></script></head>
+  <link rel="stylesheet" href="/assets/app.css?v=6">
+  <script type="module" src="/assets/master-data.js?v=7"></script>
+<script type="module" src="/assets/shell.js?v=6"></script><script type="module" src="/assets/workspace-ui.js?v=6"></script></head>
 <body class="dashboard-page">
   <p id="page-loading" class="page-loading" role="status">Oturum kontrol ediliyor…</p>
   <main id="master-page" hidden>
@@ -60,9 +60,10 @@
           <form id="supplier-form">
             <label for="supplier-name">Tedarikçi adı *</label>
             <input id="supplier-name" name="tedarikci_adi" maxlength="150" required>
-            <label for="supplier-contact">İletişim</label>
-            <input id="supplier-contact" name="iletisim" maxlength="150"
-                   placeholder="E-posta veya telefon">
+            <label for="supplier-contact">Telefon</label>
+            <input id="supplier-contact" name="iletisim" maxlength="30"
+                   type="tel" placeholder="Telefon numarası">
+
             <div class="master-form-actions">
               <button id="supplier-save" class="primary-button" type="submit">Tedarikçi ekle</button>
               <button id="supplier-cancel" class="text-button" type="button" hidden>Vazgeç</button>
@@ -71,7 +72,7 @@
           <p id="supplier-message" class="form-message" role="status" aria-live="polite"></p>
           <div class="master-table-wrap">
             <table class="master-table">
-              <thead><tr><th scope="col">Firma</th><th scope="col">İletişim</th><th scope="col">İşlem</th></tr></thead>
+              <thead><tr><th scope="col">Firma</th><th scope="col">Telefon</th><th scope="col">İşlem</th></tr></thead>
               <tbody id="supplier-rows"></tbody>
             </table>
           </div>

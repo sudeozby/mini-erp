@@ -20,8 +20,8 @@ ON CONFLICT (kategori_adi) DO NOTHING;
 
 -- 3. TEDARİKÇİLER
 INSERT INTO tedarikciler (tedarikci_adi, iletisim) VALUES
-('Anadolu Teknoloji A.Ş.', 'info@anadolutek.com - 0312 111 22 33'),
-('Global Kablo Ltd.', 'satis@globalkablo.com - 0216 444 55 66')
+('Anadolu Teknoloji A.Ş.', '0312 111 22 33'),
+('Global Kablo Ltd.', '0216 444 55 66')
 ON CONFLICT (tedarikci_adi) DO NOTHING;
 
 -- 4. MÜŞTERİLER

@@ -46,6 +46,7 @@ function resetForm() {
 }
 
 function editProduct(product) {
+  window.dispatchEvent(new CustomEvent("workspace:edit"));
   editingId = product.id;
   field("urun_kodu").value = product.urun_kodu;
   field("urun_adi").value = product.urun_adi;
@@ -191,6 +192,7 @@ form.addEventListener("submit", async (event) => {
     }
     resetForm();
     if (await loadProducts()) {
+      window.workspaceList?.();
       showMessage(creating ? "Ürün eklendi." : "Ürün güncellendi.");
     }
   } catch {

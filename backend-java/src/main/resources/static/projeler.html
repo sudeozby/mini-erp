@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Projeler | Mini-ERP</title><link rel="stylesheet" href="/assets/app.css?v=6"><script type="module" src="/assets/projects-page.js?v=6"></script><script type="module" src="/assets/shell.js?v=6"></script><script type="module" src="/assets/workspace-ui.js?v=6"></script></head><body class="dashboard-page"><header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">M</span><span>Mini-ERP</span></div><div class="topbar-actions"><span id="user-role" class="role-badge"></span></div></header>
+<main class="dashboard-content"><div class="welcome"><p class="eyebrow">PROJE YÖNETİMİ</p><h1>Projeler</h1></div><section id="projects-panel" class="projects-panel" aria-labelledby="projects-heading" hidden>
+        <section id="project-list-panel"><div class="section-heading"><h2 id="projects-heading">Projeler</h2><button id="projects-refresh" class="text-button" type="button">Listeyi yenile</button></div>
+        <div class="toolbar"><div class="search-field"><label for="project-status">Proje durumu</label><select id="project-status"><option value="TUM">Tüm projeler</option><option value="TASLAK">Onay bekleyen (taslak)</option><option value="ONAYLANDI">Onaylananlar</option><option value="TAMAMLANDI">Tamamlananlar</option><option value="IPTAL">İptal edilenler</option></select></div></div><p id="projects-scope" class="muted"></p>
+        <p id="projects-message" role="status" aria-live="polite"></p>
+        <div class="table-scroll"><table><thead><tr><th>Referans</th><th>Proje adı</th><th>Müşteri no</th><th>Durum</th><th>Toplam (TL)</th><th>İşlem</th></tr></thead><tbody id="projects-rows"></tbody></table></div>
+        </section><div class="project-editor" id="project-create-panel"><h3 id="project-form-heading">Yeni taslak proje</h3>
+        <form id="project-form">
+          <label for="project-name">Proje adı</label><input id="project-name" name="proje_adi" required maxlength="200">
+          <label for="project-customer">Müşteri</label><select id="project-customer" name="musteri_id" required disabled><option value="">Müşteri seçin</option></select>
+          <button id="customers-refresh" class="text-button" type="button">Müşteri listesini yenile</button>
+          <p id="project-customer-message" role="status" aria-live="polite"></p>
+          <button id="project-save" class="primary-button" type="submit">Taslak oluştur</button>
+          <button id="project-cancel" class="text-button" type="button" hidden>Düzenlemeden vazgeç</button>
+        </form>
+        <p id="project-form-message" class="form-message" role="status" aria-live="polite"></p>
+      </div></section>
+</main></body></html>
