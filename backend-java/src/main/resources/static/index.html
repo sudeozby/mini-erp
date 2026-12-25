@@ -1,24 +1,8 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Genel bakış | Mini-ERP</title><link rel="stylesheet" href="/assets/app.css?v=2"><script type="module" src="/assets/dashboard.js?v=2"></script><script type="module" src="/assets/shell.js?v=2"></script></head>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Genel bakış | Mini-ERP</title><link rel="stylesheet" href="/assets/app.css?v=6"><script type="module" src="/assets/dashboard.js?v=6"></script><script type="module" src="/assets/shell.js?v=6"></script><script type="module" src="/assets/workspace-ui.js?v=6"></script></head>
 <body class="dashboard-page"><p id="page-loading" class="page-loading" role="status">Çalışma alanınız hazırlanıyor…</p><main id="dashboard" hidden>
 <header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">M</span><span>Mini-ERP</span></div><div class="topbar-actions"><span id="user-role" class="role-badge"></span><button id="logout-button" class="text-button" type="button">Çıkış yap</button></div></header>
-<div class="dashboard-content"><div class="welcome home-welcome"><div><p class="eyebrow">ÇALIŞMA ALANINIZ</p><h1 id="welcome-heading"></h1><p class="muted">Projelerinizi, stoklarınızı ve günlük işlemlerinizi tek yerden yönetin.</p></div><div class="today-label">GENEL BAKIŞ<strong id="today-date"></strong></div></div>
+<div class="dashboard-content"><div class="welcome home-welcome"><div><p class="eyebrow">ÇALIŞMA ALANINIZ</p><h1 id="welcome-heading"></h1></div><div class="today-label">GENEL BAKIŞ<strong id="today-date"></strong></div></div>
 <section id="summary-grid" class="summary-grid" aria-label="Güncel kayıt özeti"></section>
 <section class="home-section" aria-labelledby="modules-heading"><div class="section-heading"><div><h2 id="modules-heading">Hızlı erişim</h2><p class="section-kicker">İşleminizi seçerek devam edin.</p></div><span class="section-note">Rolünüze açık modüller</span></div><div id="module-list" class="module-grid"></div></section>
-      <section id="projects-panel" class="projects-panel" aria-labelledby="projects-heading" hidden>
-        <div class="section-heading"><h2 id="projects-heading">Projeler</h2><button id="projects-refresh" class="text-button" type="button">Listeyi yenile</button></div>
-        <p id="projects-scope" class="muted"></p>
-        <p id="projects-message" role="status" aria-live="polite"></p>
-        <div class="table-scroll"><table><thead><tr><th>Referans</th><th>Proje adı</th><th>Müşteri no</th><th>Durum</th><th>Toplam (TL)</th><th>İşlem</th></tr></thead><tbody id="projects-rows"></tbody></table></div>
-        <div class="project-editor"><h3 id="project-form-heading">Yeni taslak proje</h3>
-        <form id="project-form">
-          <label for="project-name">Proje adı</label><input id="project-name" name="proje_adi" required maxlength="200">
-          <label for="project-customer">Müşteri</label><select id="project-customer" name="musteri_id" required disabled><option value="">Müşteri seçin</option></select>
-          <button id="customers-refresh" class="text-button" type="button">Müşteri listesini yenile</button>
-          <p id="project-customer-message" role="status" aria-live="polite"></p>
-          <button id="project-save" class="primary-button" type="submit">Taslak oluştur</button>
-          <button id="project-cancel" class="text-button" type="button" hidden>Düzenlemeden vazgeç</button>
-        </form>
-        </div><p id="project-form-message" class="form-message" role="status" aria-live="polite"></p>
-      </section>
-<p id="dashboard-message" class="form-message" role="alert" aria-live="polite"></p><footer class="workspace-footer">Mini-ERP · Proje ve Stok Yönetim Sistemi</footer></div></main></body></html>
+      <p id="dashboard-message" class="form-message" role="alert" aria-live="polite"></p><footer class="workspace-footer">Mini-ERP · Proje ve Stok Yönetim Sistemi</footer></div></main></body></html>

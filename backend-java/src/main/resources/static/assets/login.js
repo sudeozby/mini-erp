@@ -24,7 +24,7 @@ async function checkSession() {
     });
     if (response.ok) {
       alreadySignedIn = true;
-      window.location.replace("/index.html");
+      const info=await response.json();window.location.replace((info.kullanici||info).sifre_degistirmeli?"/hesabim.html":"/index.html");
       return;
     }
     if (response.status !== 401) {
@@ -62,7 +62,7 @@ form.addEventListener("submit", async (event) => {
     });
     passwordInput.value = "";
     if (response.ok) {
-      window.location.replace("/index.html");
+      const info=await response.json();window.location.replace((info.kullanici||info).sifre_degistirmeli?"/hesabim.html":"/index.html");
       return;
     }
     message.textContent = loginError(response.status);
@@ -75,4 +75,7 @@ form.addEventListener("submit", async (event) => {
   }
 });
 
+if (new URLSearchParams(location.search).get("sifre") === "degisti") {
+  message.textContent = "Şifreniz değişti. Yeni şifrenizle giriş yapabilirsiniz.";
+}
 checkSession();

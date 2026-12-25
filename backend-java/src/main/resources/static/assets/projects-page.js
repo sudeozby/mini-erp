@@ -1,0 +1,2 @@
+import {openProjects} from '/assets/projects.js?v=6';
+(async()=>{const r=await fetch('/api/me',{cache:'no-store'});if(!r.ok){location.replace('/login.html');return;}const u=await r.json();if(!['ADMIN','PROJE_UZMANI'].includes(u.rol)){document.querySelector('main').textContent='Bu bölüme erişim yetkiniz yok.';return;}openProjects(u);})().catch(()=>{document.querySelector('main').textContent='Sunucuya ulaşılamıyor.';});

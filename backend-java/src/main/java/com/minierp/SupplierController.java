@@ -124,9 +124,13 @@ public class SupplierController {
             ? null : input.iletisim().strip();
         if (contact != null && contact.isEmpty()) contact = null;
         if (name.isEmpty() || name.codePointCount(0, name.length()) > 150
-                || contact != null && contact.codePointCount(0, contact.length()) > 150) {
+                || contact != null && contact.codePointCount(0, contact.length()) > 30) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
-                "Tedarikçi adı zorunludur; ad ve iletişim en fazla 150 karakter olabilir.");
+                "Tedarikçi adı zorunludur ve en fazla 150, telefon en fazla 30 karakter olabilir.");
+        }
+        if (contact != null && (!contact.matches("[+0-9() .-]+") || !contact.matches(".*[0-9].*"))) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                "Telefon alanına yalnızca numara ve telefon biçimlendirme işaretleri girilebilir.");
         }
         return new SupplierInput(name, contact);
     }

@@ -131,6 +131,41 @@ class CustomerControllerTest {
     }
 
     @Test
+    void phoneRejectsEmailAndOtherTextBeforeCreateOrUpdate() throws Exception {
+        user("ADMIN");
+        for (String phone : new String[]{"mail@example.com", "0532 info@x.com", "0532ABC", "---", "+"}) {
+            String body = "{\"firma_adi\":\"Firma\",\"telefon\":\"" + phone + "\"}";
+            assertEquals(422, mvc.perform(post("/api/musteriler").contentType("application/json")
+                .content(body)).andReturn().getResponse().getStatus());
+            assertEquals(422, mvc.perform(put("/api/musteriler/7").contentType("application/json")
+                .content(body)).andReturn().getResponse().getStatus());
+            assertNull(jdbc.lastSql);
+        }
+    }
+
+    @Test
+    void formattedPhoneIsAcceptedAndTrimmed() throws Exception {
+        user("ADMIN");
+        String body = "{\"firma_adi\":\"Firma\",\"telefon\":\"  +90 (532) 111 22 33  \",\"eposta\":\"info@example.com\"}";
+        assertEquals(201, mvc.perform(post("/api/musteriler").contentType("application/json")
+            .content(body)).andReturn().getResponse().getStatus());
+        assertEquals("+90 (532) 111 22 33", jdbc.lastArgs[2]);
+        assertEquals("info@example.com", jdbc.lastArgs[3]);
+        assertEquals(200, mvc.perform(put("/api/musteriler/7").contentType("application/json")
+            .content(body)).andReturn().getResponse().getStatus());
+        assertEquals("+90 (532) 111 22 33", jdbc.lastArgs[2]);
+    }
+
+    @Test
+    void optionalPhoneMayBeEmpty() throws Exception {
+        user("ADMIN");
+        assertEquals(201, mvc.perform(post("/api/musteriler").contentType("application/json")
+            .content("{\"firma_adi\":\"Firma\",\"telefon\":\"   \"}"))
+            .andReturn().getResponse().getStatus());
+        assertNull(jdbc.lastArgs[2]);
+    }
+
+    @Test
     void otherRolesCannotCreateOrUpdate() throws Exception {
         for (String role : new String[]{"DEPO_SORUMLUSU", "SAHA_EKIBI"}) {
             user(role);

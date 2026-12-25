@@ -1,3 +1,4 @@
+const projectStates={TASLAK:"Onay bekleyen (taslak)",ONAYLANDI:"Onaylandı",TAMAMLANDI:"Tamamlandı",IPTAL:"İptal"};
 const panel = document.querySelector("#projects-panel");
 const rows = document.querySelector("#projects-rows");
 const message = document.querySelector("#projects-message");
@@ -79,13 +80,16 @@ async function loadProjects() {
     }));
     for (const project of projects) {
       const row = document.createElement("tr");
+      row.dataset.projectStatus=project.durum;
       for (const value of [project.referans_no, project.proje_adi, project.musteri_id,
-          project.durum, Number(project.toplam_tutar ?? 0).toLocaleString("tr-TR", {minimumFractionDigits: 2, maximumFractionDigits: 2})]) {
+          (projectStates[project.durum]||project.durum), Number(project.toplam_tutar ?? 0).toLocaleString("tr-TR", {minimumFractionDigits: 2, maximumFractionDigits: 2})]) {
         const cell = document.createElement("td");
         cell.textContent = value ?? "—";
+        if(row.cells.length===3){const badge=document.createElement("span");badge.className="status-badge "+(project.durum==="TASLAK"?"warning":project.durum==="IPTAL"?"danger":"success");badge.textContent=value;cell.replaceChildren(badge);}
         row.append(cell);
       }
       const actions = document.createElement("td");
+      const detail=document.createElement("a");detail.className="text-button";detail.href="/proje-islemleri.html?proje="+project.id;detail.textContent="Proje detayı";actions.append(detail);
       if (project.durum === "TASLAK") {
         const edit = document.createElement("button");
         edit.type = "button";
@@ -100,6 +104,7 @@ async function loadProjects() {
           save.textContent = "Değişiklikleri kaydet";
           cancel.hidden = false;
           formMessage.textContent = "Yalnızca proje adı ve müşteri değiştirilebilir.";
+          window.dispatchEvent(new CustomEvent("workspace:edit"));
           form.scrollIntoView({behavior: "smooth", block: "center"});
         });
         actions.append(edit);
@@ -121,7 +126,8 @@ async function loadProjects() {
         });
         actions.append(remove);
       } else {
-        actions.textContent = "Düzenlenemez";
+        const closed = document.createElement("span");
+        closed.className = "muted"; closed.textContent = " Düzenlenemez"; actions.append(closed);
       }
       row.append(actions);
       rows.append(row);
@@ -170,6 +176,7 @@ form.addEventListener("submit", async (event) => {
     formMessage.textContent = targetId === null
       ? `Taslak oluşturuldu: ${project.referans_no}` : `Taslak güncellendi: ${project.referans_no}`;
     await loadProjects();
+    window.workspaceList?.();
   } catch (error) {
     formMessage.textContent = error.message;
   } finally {
@@ -177,3 +184,5 @@ form.addEventListener("submit", async (event) => {
     cancel.disabled = false;
   }
 });
+
+document.querySelector("#project-status").addEventListener("change",()=>window.dispatchEvent(new Event("workspace:view")));

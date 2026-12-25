@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Müşteriler | Mini-ERP</title>
-  <link rel="stylesheet" href="/assets/app.css?v=2">
-  <script type="module" src="/assets/customers.js"></script>
-<script type="module" src="/assets/shell.js?v=2"></script></head>
+  <link rel="stylesheet" href="/assets/app.css?v=6">
+  <script type="module" src="/assets/customers.js?v=6"></script>
+<script type="module" src="/assets/shell.js?v=6"></script><script type="module" src="/assets/workspace-ui.js?v=6"></script></head>
 <body class="dashboard-page">
   <p id="page-loading" class="page-loading" role="status">Oturum kontrol ediliyor…</p>
   <main id="customers-page" hidden>
@@ -30,7 +30,7 @@
             <label for="yetkili_kisi">Yetkili kişi</label>
             <input id="yetkili_kisi" name="yetkili_kisi" maxlength="100">
             <label for="telefon">Telefon</label>
-            <input id="telefon" name="telefon" type="tel" maxlength="20">
+            <input id="telefon" name="telefon" type="tel" maxlength="20" pattern="[+0-9\(\) .\-]*[0-9][+0-9\(\) .\-]*" title="Yalnızca rakam, boşluk ve + ( ) . - işaretlerini kullanın.">
             <label for="eposta">E-posta</label>
             <input id="eposta" name="eposta" type="email" maxlength="100">
             <label for="sehir">Şehir</label>

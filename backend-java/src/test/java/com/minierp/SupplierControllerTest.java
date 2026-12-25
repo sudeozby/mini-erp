@@ -161,12 +161,12 @@ class SupplierControllerTest {
     void createTrimsTurkishNameAndContact() throws Exception {
         user("DEPO_SORUMLUSU");
         var result = mvc.perform(post("/api/tedarikciler").contentType("application/json")
-            .content("{\"tedarikci_adi\":\"  Örnek Tedarikçi  \",\"iletisim\":\"  satis@ornek.com  \"}"
+            .content("{\"tedarikci_adi\":\"  Örnek Tedarikçi  \",\"iletisim\":\"  0312 100 00 00  \"}"
                 .getBytes(StandardCharsets.UTF_8))).andReturn().getResponse();
         assertEquals(201, result.getStatus());
         assertTrue(result.getContentAsString(StandardCharsets.UTF_8)
             .contains("\"tedarikci_adi\":\"Örnek Tedarikçi\""));
-        assertArrayEquals(new Object[]{"Örnek Tedarikçi", "satis@ornek.com"}, jdbc.insertArgs);
+        assertArrayEquals(new Object[]{"Örnek Tedarikçi", "0312 100 00 00"}, jdbc.insertArgs);
     }
 
     @Test
@@ -227,5 +227,19 @@ class SupplierControllerTest {
         jdbc.supplierExists = false;
         assertEquals(404, mvc.perform(delete("/api/tedarikciler/999"))
             .andReturn().getResponse().getStatus());
+    }
+
+    @Test
+    void supplierContactAcceptsPhoneAndRejectsEmail() throws Exception {
+        user("ADMIN");
+        assertEquals(201,mvc.perform(post("/api/tedarikciler").contentType("application/json")
+            .content("{\"tedarikci_adi\":\"Firma\",\"iletisim\":\"0312 111 22 33\"}"))
+            .andReturn().getResponse().getStatus());
+        assertArrayEquals(new Object[]{"Firma","0312 111 22 33"},jdbc.insertArgs);
+        jdbc.insertArgs=null;
+        assertEquals(422,mvc.perform(post("/api/tedarikciler").contentType("application/json")
+            .content("{\"tedarikci_adi\":\"Firma\",\"iletisim\":\"mail@firma.com\"}"))
+            .andReturn().getResponse().getStatus());
+        assertNull(jdbc.insertArgs);
     }
 }

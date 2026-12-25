@@ -40,6 +40,11 @@ public class UserRepository {
             """, (result, rowNumber) -> mapUser(result), id);
         return users.stream().findFirst();
     }
+    // Password lifecycle is recorded in the existing audit log; no schema migration.
+    public boolean requiresPasswordChange(int id) {
+        var events = jdbcTemplate.queryForList("SELECT islem_turu FROM public.islem_loglari WHERE tablo_adi='kullanicilar' AND islem_turu IN ('SIFRE_SIFIRLAMA','SIFRE_DEGISTIRME') AND aciklama LIKE ? ORDER BY id DESC LIMIT 1", String.class, "[HESAP:" + id + "] %");
+        return !events.isEmpty() && "SIFRE_SIFIRLAMA".equals(events.getFirst());
+    }
     private DatabaseUser mapUser(ResultSet result) throws SQLException {
         String encoding = result.getString("server_encoding");
         Charset charset = switch (encoding) {

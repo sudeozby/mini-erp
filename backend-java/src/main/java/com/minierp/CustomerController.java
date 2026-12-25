@@ -143,8 +143,13 @@ public class CustomerController {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
                 "Firma adi zorunludur ve en fazla 150 karakter olabilir.");
         }
+        String phone = optional(input.telefon(), 20, "Telefon");
+        if (phone != null && (!phone.matches("[+0-9() .-]+") || !phone.matches(".*[0-9].*"))) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                "Telefon alanına yalnızca numara ve telefon biçimlendirme işaretleri girilebilir.");
+        }
         return new CustomerInput(name, optional(input.yetkili_kisi(), 100, "Yetkili kisi"),
-            optional(input.telefon(), 20, "Telefon"),
+            phone,
             optional(input.eposta(), 100, "E-posta"),
             optional(input.sehir(), 50, "Sehir"));
     }

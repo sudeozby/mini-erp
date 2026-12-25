@@ -46,6 +46,7 @@ function addCell(row, value) {
 }
 
 function editCustomer(customer) {
+  window.dispatchEvent(new CustomEvent("workspace:edit"));
   editingId = customer.id;
   for (const field of ["firma_adi", "yetkili_kisi", "telefon", "eposta", "sehir"]) {
     form.elements.namedItem(field).value = customer[field] ?? "";
@@ -146,7 +147,7 @@ form.addEventListener("submit", async (event) => {
     }
     const saved = editingId === null ? "Müşteri eklendi." : "Müşteri güncellendi.";
     resetForm();
-    if (await loadCustomers()) showMessage(saved);
+    if (await loadCustomers()) { showMessage(saved); window.workspaceList?.(); }
   } catch {
     showMessage("Sunucuya ulaşılamıyor.", true);
   } finally {

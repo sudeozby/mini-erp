@@ -37,7 +37,9 @@ public class AuthController {
 
     // Yanit icin ayri sinif: sifre veya sifre ozeti icermez.
     public record UserInfo(int id, @JsonProperty("kullanici_adi") String username,
-                           @JsonProperty("ad_soyad") String name, String rol) {}
+                           @JsonProperty("ad_soyad") String name, String rol, boolean sifre_degistirmeli) {
+        public UserInfo(int id, String username, String name, String rol) { this(id, username, name, rol, false); }
+    }
     public record LoginResponse(String mesaj, UserInfo kullanici) {}
 
     @PostMapping("/api/login")
@@ -65,10 +67,11 @@ public class AuthController {
         HttpSession session = request.getSession(true);
         session.setMaxInactiveInterval(8 * 60 * 60);
         session.setAttribute("userId", user.id());
+        session.setAttribute("credentialVersion", user.sifreHash());
         session.setAttribute("expiresAt", Instant.now().plusSeconds(8 * 60 * 60).getEpochSecond());
         response.setHeader("Cache-Control", "no-store");
         return new LoginResponse("Giris basarili.",
-            new UserInfo(user.id(), user.kullaniciAdi(), user.adSoyad(), user.rol()));
+            new UserInfo(user.id(), user.kullaniciAdi(), user.adSoyad(), user.rol(), users.requiresPasswordChange(user.id())));
     }
 
     @GetMapping("/api/me")
@@ -91,7 +94,15 @@ public class AuthController {
             closeSession(request, response);
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Oturum gecersiz. Tekrar giris yapin.");
         }
-        return new UserInfo(user.id(), user.kullaniciAdi(), user.adSoyad(), user.rol());
+        if (!java.util.Objects.equals(session.getAttribute("credentialVersion"), user.sifreHash())) {
+            closeSession(request, response);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Şifreniz yenilendi. Tekrar giriş yapın.");
+        }
+        boolean change = users.requiresPasswordChange(user.id());
+        if (change && !java.util.Set.of("/api/me", "/api/hesap/sifre").contains(request.getRequestURI())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Önce geçici şifrenizi değiştirin.");
+        }
+        return new UserInfo(user.id(), user.kullaniciAdi(), user.adSoyad(), user.rol(), change);
     }
 
     @PostMapping("/api/logout")
