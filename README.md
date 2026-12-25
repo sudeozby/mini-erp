@@ -18,14 +18,13 @@ Proje Bazlı Stok ve Tedarik Yönetim Sistemi — ders projesi.
 - `backend-java/`: Güncel Java uygulaması ve testleri.
 - `backend-java/src/main/resources/static/`: Uygulama ekranları.
 - `db/`: Şema, örnek veriler, geçiş dosyaları ve ER diyagramı.
-- `backend/`: Korunan eski Python sürümü.
 
 ## Kurulum
 
-Güncel ortak dal `java-gecis`:
+Güncel ortak dal `main`:
 
 ```powershell
-git clone -b java-gecis https://github.com/sudeozby/mini-erp.git
+git clone -b main https://github.com/sudeozby/mini-erp.git
 cd mini-erp
 ```
 
