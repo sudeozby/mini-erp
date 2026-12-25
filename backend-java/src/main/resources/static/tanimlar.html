@@ -62,7 +62,7 @@
             <input id="supplier-name" name="tedarikci_adi" maxlength="150" required>
             <label for="supplier-contact">Telefon</label>
             <input id="supplier-contact" name="iletisim" maxlength="30"
-                   type="tel" placeholder="Telefon numarası">
+                   type="tel" placeholder="Telefon numarası" pattern="[+0-9\(\) .\-]*[0-9][+0-9\(\) .\-]*" title="Yalnızca rakam, boşluk ve + ( ) . - işaretlerini kullanın.">
 
             <div class="master-form-actions">
               <button id="supplier-save" class="primary-button" type="submit">Tedarikçi ekle</button>

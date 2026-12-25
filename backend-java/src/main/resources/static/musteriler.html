@@ -30,7 +30,7 @@
             <label for="yetkili_kisi">Yetkili kişi</label>
             <input id="yetkili_kisi" name="yetkili_kisi" maxlength="100">
             <label for="telefon">Telefon</label>
-            <input id="telefon" name="telefon" type="tel" maxlength="20">
+            <input id="telefon" name="telefon" type="tel" maxlength="20" pattern="[+0-9\(\) .\-]*[0-9][+0-9\(\) .\-]*" title="Yalnızca rakam, boşluk ve + ( ) . - işaretlerini kullanın.">
             <label for="eposta">E-posta</label>
             <input id="eposta" name="eposta" type="email" maxlength="100">
             <label for="sehir">Şehir</label>
