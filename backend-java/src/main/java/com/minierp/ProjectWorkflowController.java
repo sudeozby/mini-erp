@@ -52,12 +52,13 @@ public class ProjectWorkflowController {
     @PostMapping("/api/projeler/{id}/kalemler")
     @Transactional
     public ResponseEntity<Void> add(@PathVariable int id,@RequestBody ItemInput data,HttpServletRequest req,HttpServletResponse res) {
-        draft(project(id,auth.me(req,res),true,false)); positive(data.urun_id()); positive(data.adet());
+        var actor=auth.me(req,res); draft(project(id,actor,true,false)); positive(data.urun_id()); positive(data.adet());
         var stocks=jdbc.queryForList("SELECT mevcut_stok FROM public.urunler WHERE id=? FOR UPDATE",Integer.class,data.urun_id());
         if(stocks.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Ürün bulunamadı.");
         if(stocks.getFirst()==null || stocks.getFirst()<data.adet()) throw conflict("Yetersiz stok.");
         // Existing stored procedure creates the line, reserves stock and recalculates total.
         jdbc.update("CALL public.sp_projeye_urun_ekle(?,?,?)",id,data.urun_id(),data.adet());
+        AuditLog.write(jdbc,actor,"proje_kalemleri","EKLEME","Proje #"+id+", ürün #"+data.urun_id()+": "+data.adet()+" adet eklendi; stok ayrıldı.");
         return ResponseEntity.status(201).build();
     }
     private Map<String,Object> item(int id,int item) {
@@ -69,21 +70,23 @@ public class ProjectWorkflowController {
     @PutMapping("/api/projeler/{id}/kalemler/{itemId}")
     @Transactional
     public ResponseEntity<Void> quantity(@PathVariable int id,@PathVariable int itemId,@RequestBody Quantity data,HttpServletRequest req,HttpServletResponse res) {
-        draft(project(id,auth.me(req,res),true,false)); positive(data.adet()); var line=item(id,itemId);
+        var actor=auth.me(req,res); draft(project(id,actor,true,false)); positive(data.adet()); var line=item(id,itemId);
         int difference=data.adet()-((Number)line.get("adet")).intValue();
         var stock=jdbc.queryForList("SELECT mevcut_stok FROM public.urunler WHERE id=? FOR UPDATE",Integer.class,line.get("urun_id"));
         if(stock.isEmpty() || stock.getFirst()==null || stock.getFirst()<difference) throw conflict("Yetersiz stok.");
         jdbc.update("UPDATE public.urunler SET mevcut_stok=mevcut_stok-? WHERE id=?",difference,line.get("urun_id"));
         jdbc.update("UPDATE public.proje_kalemleri SET adet=? WHERE proje_id=? AND id=?",data.adet(),id,itemId); total(id);
+        AuditLog.write(jdbc,actor,"proje_kalemleri","GUNCELLEME","Proje #"+id+", kalem #"+itemId+": adet "+line.get("adet")+" -> "+data.adet()+"; stok farkı işlendi.");
         return ResponseEntity.noContent().build();
     }
     @DeleteMapping("/api/projeler/{id}/kalemler/{itemId}")
     @Transactional
     public ResponseEntity<Void> remove(@PathVariable int id,@PathVariable int itemId,HttpServletRequest req,HttpServletResponse res) {
-        draft(project(id,auth.me(req,res),true,false)); var line=item(id,itemId);
+        var actor=auth.me(req,res); draft(project(id,actor,true,false)); var line=item(id,itemId);
         jdbc.queryForList("SELECT id FROM public.urunler WHERE id=? FOR UPDATE",Integer.class,line.get("urun_id"));
         jdbc.update("UPDATE public.urunler SET mevcut_stok=mevcut_stok+? WHERE id=?",line.get("adet"),line.get("urun_id"));
         jdbc.update("DELETE FROM public.proje_kalemleri WHERE proje_id=? AND id=?",id,itemId); total(id);
+        AuditLog.write(jdbc,actor,"proje_kalemleri","SILME","Proje #"+id+", kalem #"+itemId+" çıkarıldı; "+line.get("adet")+" adet stok iade edildi.");
         return ResponseEntity.noContent().build();
     }
     public record StateInput(String durum) {}

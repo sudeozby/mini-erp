@@ -11,6 +11,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -49,9 +50,10 @@ public class CustomerController {
     }
 
     @PostMapping("/api/musteriler")
+    @Transactional
     public ResponseEntity<Customer> create(@RequestBody CustomerInput input,
             HttpServletRequest request, HttpServletResponse response) {
-        requireEditor(request, response);
+        var actor = requireEditor(request, response);
         CustomerInput data = validated(input);
         requireUtf8();
         List<Customer> inserted = jdbc.query("""
@@ -60,13 +62,15 @@ public class CustomerController {
             RETURNING id, firma_adi, yetkili_kisi, telefon, eposta, sehir
             """, (row, number) -> mapCustomer(row),
             data.firma_adi(), data.yetkili_kisi(), data.telefon(), data.eposta(), data.sehir());
+        AuditLog.write(jdbc, actor, "musteriler", "EKLEME", "Müşteri #" + inserted.getFirst().id() + " (" + data.firma_adi() + ") oluşturuldu.");
         return ResponseEntity.status(HttpStatus.CREATED).body(inserted.getFirst());
     }
 
     @PutMapping("/api/musteriler/{id}")
+    @Transactional
     public Customer update(@PathVariable int id, @RequestBody CustomerInput input,
             HttpServletRequest request, HttpServletResponse response) {
-        requireEditor(request, response);
+        var actor = requireEditor(request, response);
         requireId(id);
         CustomerInput data = validated(input);
         requireUtf8();
@@ -80,10 +84,12 @@ public class CustomerController {
         if (updated.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Musteri bulunamadi.");
         }
+        AuditLog.write(jdbc, actor, "musteriler", "GUNCELLEME", "Müşteri #" + id + " (" + data.firma_adi() + ") güncellendi.");
         return updated.getFirst();
     }
 
     @DeleteMapping("/api/musteriler/{id}")
+    @Transactional
     public ResponseEntity<Void> delete(@PathVariable int id,
             HttpServletRequest request, HttpServletResponse response) {
         AuthController.UserInfo user = auth.me(request, response);
@@ -104,6 +110,7 @@ public class CustomerController {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "Bu musteri bir projede kullanildigi icin silinemez.");
         }
+        AuditLog.write(jdbc, user, "musteriler", "SILME", "Müşteri #" + id + " silindi.");
         return ResponseEntity.noContent().build();
     }
 

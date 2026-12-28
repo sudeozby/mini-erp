@@ -5,6 +5,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
 import java.util.Objects;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -60,6 +61,11 @@ public class PasswordController {
         if(verifier.verify(input.yeni_sifre(),rows.getFirst()))throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,"Öncekinden farklı bir geçici şifre belirleyin.");
         update(id,input.yeni_sifre(),"SIFRE_SIFIRLAMA",actor.id());
         return Map.of("mesaj","Geçici şifre atandı. Kullanıcı bir sonraki girişte değiştirmelidir.");
+    }
+    @ExceptionHandler(DataAccessException.class)
+    public org.springframework.http.ResponseEntity<Map<String,String>> databaseError(DataAccessException e) {
+        return org.springframework.http.ResponseEntity.status(503).header("Cache-Control","no-store")
+            .body(Map.of("detail","Şifre işlemi şu anda tamamlanamıyor. Daha sonra tekrar deneyin."));
     }
     @ExceptionHandler(ResponseStatusException.class)
     public org.springframework.http.ResponseEntity<Map<String,String>> error(ResponseStatusException e){return org.springframework.http.ResponseEntity.status(e.getStatusCode()).body(Map.of("detail",Objects.toString(e.getReason(),"İşlem reddedildi.")));}

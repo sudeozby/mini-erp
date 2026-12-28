@@ -21,4 +21,16 @@ class PasswordControllerTest {
  @Test void selfResetIsRejected(){assertEquals(422,status(()->controller.reset(1,input,req,res)));verifyNoInteractions(jdbc,hasher);}
  @Test void missingTargetRejected(){when(jdbc.queryForList("SELECT sifre_hash FROM public.kullanicilar WHERE id=? FOR UPDATE",String.class,2)).thenReturn(List.of());assertEquals(404,status(()->controller.reset(2,input,req,res)));verifyNoInteractions(hasher);}
  @Test void secretInputDoesNotPrintPasswords(){assertFalse(input.toString().contains("NewPassword12"));}
+ @Test void databaseErrorDoesNotExposeInternalDetails() {
+  var response=controller.databaseError(new org.springframework.dao.DataAccessResourceFailureException("INTERNAL_DATABASE_SECRET"));
+  assertEquals(503,response.getStatusCode().value());
+  assertEquals("no-store",response.getHeaders().getFirst("Cache-Control"));
+  assertFalse(response.getBody().toString().contains("INTERNAL_DATABASE_SECRET"));
+ }
+ @Test void failedPasswordWriteDoesNotLogSuccessOrLogOut() {
+  doThrow(new org.springframework.dao.DataAccessResourceFailureException("offline")).when(jdbc).update("UPDATE public.kullanicilar SET sifre_hash=? WHERE id=?","NEW_HASH",1);
+  assertThrows(org.springframework.dao.DataAccessResourceFailureException.class,()->controller.change(input,req,res));
+  verify(auth,never()).logout(req,res);
+  verify(jdbc,never()).update(contains("INSERT INTO public.islem_loglari"),any(Object[].class));
+ }
 }
