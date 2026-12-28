@@ -46,23 +46,26 @@ public class SupplierController {
     }
 
     @PostMapping("/api/tedarikciler")
+    @Transactional
     public ResponseEntity<Supplier> create(@RequestBody SupplierInput input,
             HttpServletRequest request, HttpServletResponse response) {
-        requireManager(request, response);
+        var actor = requireManager(request, response);
         requireUtf8();
         SupplierInput data = validatedInput(input);
         Supplier created = jdbc.queryForObject("""
             INSERT INTO public.tedarikciler (tedarikci_adi, iletisim)
             VALUES (?, ?) RETURNING id, tedarikci_adi, iletisim
             """, SupplierController::mapSupplier, data.tedarikci_adi(), data.iletisim());
+        AuditLog.write(jdbc, actor, "tedarikciler", "EKLEME", "Tedarikçi #" + created.id() + " (" + created.tedarikci_adi() + ") oluşturuldu.");
         return ResponseEntity.status(HttpStatus.CREATED).header("Cache-Control", "no-store")
             .body(created);
     }
 
     @PutMapping("/api/tedarikciler/{id}")
+    @Transactional
     public Supplier update(@PathVariable int id, @RequestBody SupplierInput input,
             HttpServletRequest request, HttpServletResponse response) {
-        requireManager(request, response);
+        var actor = requireManager(request, response);
         requireUtf8();
         SupplierInput data = validatedInput(input);
         List<Supplier> updated = jdbc.query("""
@@ -74,6 +77,7 @@ public class SupplierController {
         if (updated.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tedarikçi bulunamadı.");
         }
+        AuditLog.write(jdbc, actor, "tedarikciler", "GUNCELLEME", "Tedarikçi #" + id + " (" + updated.getFirst().tedarikci_adi() + ") güncellendi.");
         return updated.getFirst();
     }
 
@@ -81,7 +85,7 @@ public class SupplierController {
     @Transactional
     public ResponseEntity<Void> delete(@PathVariable int id,
             HttpServletRequest request, HttpServletResponse response) {
-        requireManager(request, response);
+        var actor = requireManager(request, response);
         requireUtf8();
         // Kontrol ve silme aynı işlemde yapılır; yeni ürün bağlantısı araya giremez.
         List<Integer> supplier = jdbc.query(
@@ -98,15 +102,17 @@ public class SupplierController {
         }
         // Şema ON DELETE SET NULL dese de ürünün tedarikçi bilgisini sessizce silmeyiz.
         jdbc.update("DELETE FROM public.tedarikciler WHERE id = ?", id);
+        AuditLog.write(jdbc, actor, "tedarikciler", "SILME", "Tedarikçi #" + id + " silindi.");
         return ResponseEntity.noContent().build();
     }
 
-    private void requireManager(HttpServletRequest request, HttpServletResponse response) {
+    private AuthController.UserInfo requireManager(HttpServletRequest request, HttpServletResponse response) {
         AuthController.UserInfo user = auth.me(request, response);
         if (!"ADMIN".equals(user.rol()) && !"DEPO_SORUMLUSU".equals(user.rol())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                 "Tedarikçi yönetimi yetkiniz yok.");
         }
+        return user;
     }
 
     private void requireUtf8() {

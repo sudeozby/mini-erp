@@ -30,6 +30,15 @@ class CustomerControllerTest {
         boolean emptyResult;
         boolean linkedToProject;
 
+        final java.util.List<Object[]> auditEvents = new java.util.ArrayList<>();
+
+        @Override
+        public int update(String sql, Object... args) {
+            assertTrue(sql.startsWith("INSERT INTO public.islem_loglari"));
+            auditEvents.add(args);
+            return 1;
+        }
+
         @Override
         public <T> T queryForObject(String sql, Class<T> type) {
             return type.cast(encoding);
@@ -217,5 +226,21 @@ class CustomerControllerTest {
             .content("{\"firma_adi\":\"Çağrı\"}"))
             .andReturn().getResponse().getStatus());
         assertNull(jdbc.lastSql);
+    }
+    @Test
+    void customerMutationsAreAuditedButReadAndRejectedInputAreNot() throws Exception {
+        user("ADMIN");
+        mvc.perform(get("/api/musteriler"));
+        assertTrue(jdbc.auditEvents.isEmpty());
+        String body = "{\"firma_adi\":\"Firma\"}";
+        assertEquals(201,mvc.perform(post("/api/musteriler").contentType("application/json").content(body)).andReturn().getResponse().getStatus());
+        assertEquals(200,mvc.perform(put("/api/musteriler/7").contentType("application/json").content(body)).andReturn().getResponse().getStatus());
+        assertEquals(204,mvc.perform(delete("/api/musteriler/7")).andReturn().getResponse().getStatus());
+        assertEquals(3,jdbc.auditEvents.size());
+        assertEquals("EKLEME",jdbc.auditEvents.get(0)[1]);
+        assertEquals("GUNCELLEME",jdbc.auditEvents.get(1)[1]);
+        assertEquals("SILME",jdbc.auditEvents.get(2)[1]);
+        assertEquals("musteriler",jdbc.auditEvents.get(2)[0]);
+        assertTrue(jdbc.auditEvents.get(0)[2].toString().contains("test (#42)"));
     }
 }

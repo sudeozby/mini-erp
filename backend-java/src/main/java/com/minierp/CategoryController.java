@@ -45,9 +45,10 @@ public class CategoryController {
     }
 
     @PostMapping("/api/kategoriler")
+    @Transactional
     public ResponseEntity<Category> create(@RequestBody CategoryInput input,
             HttpServletRequest request, HttpServletResponse response) {
-        requireManager(request, response);
+        var actor = requireManager(request, response);
         requireUtf8();
         String name = validatedName(input);
         // RETURNING eklenen satırı döndürür; ikinci bir SELECT gerekmez.
@@ -55,14 +56,16 @@ public class CategoryController {
             INSERT INTO public.kategoriler (kategori_adi)
             VALUES (?) RETURNING id, kategori_adi
             """, CategoryController::mapCategory, name);
+        AuditLog.write(jdbc, actor, "kategoriler", "EKLEME", "Kategori #" + created.id() + " (" + created.kategori_adi() + ") oluşturuldu.");
         return ResponseEntity.status(HttpStatus.CREATED).header("Cache-Control", "no-store")
             .body(created);
     }
 
     @PutMapping("/api/kategoriler/{id}")
+    @Transactional
     public Category update(@PathVariable int id, @RequestBody CategoryInput input,
             HttpServletRequest request, HttpServletResponse response) {
-        requireManager(request, response);
+        var actor = requireManager(request, response);
         requireUtf8();
         String name = validatedName(input);
         List<Category> updated = jdbc.query("""
@@ -72,6 +75,7 @@ public class CategoryController {
         if (updated.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Kategori bulunamadı.");
         }
+        AuditLog.write(jdbc, actor, "kategoriler", "GUNCELLEME", "Kategori #" + id + " (" + updated.getFirst().kategori_adi() + ") güncellendi.");
         return updated.getFirst();
     }
 
@@ -79,7 +83,7 @@ public class CategoryController {
     @Transactional
     public ResponseEntity<Void> delete(@PathVariable int id,
             HttpServletRequest request, HttpServletResponse response) {
-        requireManager(request, response);
+        var actor = requireManager(request, response);
         requireUtf8();
         // Kilit, ilişki kontrolü ile silme arasına yeni bir ürün eklenmesini engeller.
         List<Integer> category = jdbc.query(
@@ -96,15 +100,17 @@ public class CategoryController {
         }
         // Şemada ON DELETE SET NULL var; ürün sınıflandırmasını sessizce kaldırmıyoruz.
         jdbc.update("DELETE FROM public.kategoriler WHERE id = ?", id);
+        AuditLog.write(jdbc, actor, "kategoriler", "SILME", "Kategori #" + id + " silindi.");
         return ResponseEntity.noContent().build();
     }
 
-    private void requireManager(HttpServletRequest request, HttpServletResponse response) {
+    private AuthController.UserInfo requireManager(HttpServletRequest request, HttpServletResponse response) {
         AuthController.UserInfo user = auth.me(request, response);
         if (!"ADMIN".equals(user.rol()) && !"DEPO_SORUMLUSU".equals(user.rol())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                 "Kategori yönetimi yetkiniz yok.");
         }
+        return user;
     }
 
     private void requireUtf8() {

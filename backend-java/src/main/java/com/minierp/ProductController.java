@@ -79,7 +79,7 @@ public class ProductController {
     @Transactional
     public ResponseEntity<Product> create(@RequestBody ProductInput input,
             HttpServletRequest request, HttpServletResponse response) {
-        requireManager(request, response);
+        var actor = requireManager(request, response);
         requireUtf8();
         validate(input);
         validateReferences(input);
@@ -93,6 +93,7 @@ public class ProductController {
             RETURNING id
             """, Integer.class, input.urun_kodu().strip(), input.urun_adi().strip(),
             input.kategori_id(), input.tedarikci_id(), input.birim_fiyat(), threshold);
+        AuditLog.write(jdbc, actor, "urunler", "EKLEME", "Ürün #" + id + " (" + input.urun_kodu().strip() + ") oluşturuldu.");
         return ResponseEntity.status(HttpStatus.CREATED).header("Cache-Control", "no-store")
             .body(findById(id));
     }
@@ -101,7 +102,7 @@ public class ProductController {
     @Transactional
     public Product update(@PathVariable int id, @RequestBody ProductInput input,
             HttpServletRequest request, HttpServletResponse response) {
-        requireManager(request, response);
+        var actor = requireManager(request, response);
         requireUtf8();
         validate(input);
         validateReferences(input);
@@ -119,6 +120,7 @@ public class ProductController {
         if (updated.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Urun bulunamadi.");
         }
+        AuditLog.write(jdbc, actor, "urunler", "GUNCELLEME", "Ürün #" + id + " (" + input.urun_kodu().strip() + ") güncellendi.");
         return findById(id);
     }
 
@@ -126,7 +128,7 @@ public class ProductController {
     @Transactional
     public ResponseEntity<Void> delete(@PathVariable int id,
             HttpServletRequest request, HttpServletResponse response) {
-        requireManager(request, response);
+        var actor = requireManager(request, response);
         requireUtf8();
         // Kilit, kontrol ile silme arasina yeni iliskili kayit girmesini engeller.
         List<Integer> product = jdbc.query(
@@ -146,14 +148,16 @@ public class ProductController {
         // satin_alma_talepleri tablosundaki ON DELETE CASCADE gecmisi silebilir;
         // yukaridaki kontrol bu nedenle hem bekleyen hem tamamlanan talepleri kapsar.
         jdbc.update("DELETE FROM public.urunler WHERE id = ?", id);
+        AuditLog.write(jdbc, actor, "urunler", "SILME", "Ürün #" + id + " silindi.");
         return ResponseEntity.noContent().build();
     }
 
-    private void requireManager(HttpServletRequest request, HttpServletResponse response) {
+    private AuthController.UserInfo requireManager(HttpServletRequest request, HttpServletResponse response) {
         AuthController.UserInfo user = auth.me(request, response);
         if (!"ADMIN".equals(user.rol()) && !"DEPO_SORUMLUSU".equals(user.rol())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Urun yonetimi yetkiniz yok.");
         }
+        return user;
     }
 
     private void requireUtf8() {

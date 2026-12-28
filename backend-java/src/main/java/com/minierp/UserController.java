@@ -46,11 +46,12 @@ public class UserController {
     @PostMapping("/api/kullanicilar")
     @Transactional
     public ResponseEntity<Map<String,Object>> create(@RequestBody CreateUser data,HttpServletRequest req,HttpServletResponse res) {
-        admin(req,res); validate(data.kullanici_adi(),data.ad_soyad(),data.rol());
-        if(data.sifre()==null || data.sifre().length()<8 || data.sifre().length()>256)
+        var actor=admin(req,res); validate(data.kullanici_adi(),data.ad_soyad(),data.rol());
+        if(data.sifre()==null || data.sifre().isBlank() || data.sifre().length()<8 || data.sifre().length()>256)
             throw error(HttpStatus.UNPROCESSABLE_ENTITY,"Yeni kullanıcı şifresi 8–256 karakter olmalıdır.");
         var row=jdbc.queryForList("INSERT INTO public.kullanicilar(kullanici_adi,ad_soyad,rol,sifre_hash,aktif_mi) VALUES (?,?,?,?,TRUE) RETURNING "+FIELDS,
             data.kullanici_adi().strip(),data.ad_soyad().strip(),data.rol(),passwords.hash(data.sifre())).getFirst();
+        AuditLog.write(jdbc,actor,"kullanicilar","EKLEME","Kullanıcı #"+row.get("id")+" ("+row.get("kullanici_adi")+") oluşturuldu. Rol: "+row.get("rol")+".");
         return ResponseEntity.status(201).body(row);
     }
     // Aynı anda iki admin kapatıldığında da en az bir aktif admin kalır.
@@ -76,8 +77,10 @@ public class UserController {
         if(actor.id()==id && (!data.aktif_mi() || !"ADMIN".equals(data.rol())))
             throw error(HttpStatus.CONFLICT,"Kendi admin yetkinizi kaldıramaz veya hesabınızı kapatamazsınız.");
         protectLastAdmin(old,data.aktif_mi() && "ADMIN".equals(data.rol()));
-        return jdbc.queryForList("UPDATE public.kullanicilar SET kullanici_adi=?,ad_soyad=?,rol=?,aktif_mi=? WHERE id=? RETURNING "+FIELDS,
+        var updated=jdbc.queryForList("UPDATE public.kullanicilar SET kullanici_adi=?,ad_soyad=?,rol=?,aktif_mi=? WHERE id=? RETURNING "+FIELDS,
             data.kullanici_adi().strip(),data.ad_soyad().strip(),data.rol(),data.aktif_mi(),id).getFirst();
+        AuditLog.write(jdbc,actor,"kullanicilar","GUNCELLEME","Kullanıcı #"+id+" ("+data.kullanici_adi().strip()+") güncellendi. Rol: "+old.get("rol")+" -> "+data.rol()+". Aktif: "+old.get("aktif_mi")+" -> "+data.aktif_mi()+".");
+        return updated;
     }
     @DeleteMapping("/api/kullanicilar/{id}")
     @Transactional
@@ -89,6 +92,7 @@ public class UserController {
         if(jdbc.queryForObject("SELECT COUNT(*) FROM public.projeler WHERE olusturan_id=?",Integer.class,id)>0)
             throw error(HttpStatus.CONFLICT,"Projesi bulunan kullanıcı silinemez; hesabı pasife alabilirsiniz.");
         jdbc.update("DELETE FROM public.kullanicilar WHERE id=?",id);
+        AuditLog.write(jdbc,actor,"kullanicilar","SILME","Kullanıcı #"+id+" ("+Objects.toString(old.get("kullanici_adi"),"")+"), rol: "+old.get("rol")+" silindi.");
         return ResponseEntity.noContent().build();
     }
     @ExceptionHandler(ResponseStatusException.class)

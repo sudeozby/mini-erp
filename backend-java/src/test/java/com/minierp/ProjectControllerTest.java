@@ -43,6 +43,7 @@ class ProjectControllerTest {
         }
         @Override
         public int update(String sql, Object... args) {
+            if (sql.startsWith("INSERT INTO public.islem_loglari")) return 1;
             lastSql = sql; lastArgs = args;
             return deleteCount;
         }

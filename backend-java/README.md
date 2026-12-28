@@ -52,7 +52,8 @@ Adreslerin başı `http://127.0.0.1:8080` şeklindedir.
 - Oturum, rol, proje sahipliği ve durum kontrolleri Java API'sinde yapılır. Saha ekibine fiyat alanları gönderilmez.
 - Ürünler sıfır stokla açılır. Ürün düzenleme stok miktarını değiştirmez; açıklamalı stok girişi ayrı ekrandadır.
 - Taslak projeye ürün eklenince stok düşer. Adet değişiminde fark işlenir; kalem silme veya proje iptalinde stok bir kez iade edilir.
-- Stok kritik eşiğin altına düşünce trigger talep oluşturur; bekleyen talep varsa ikincisini açmaz.
+- Stok azalırken kritik eşiğin altındaysa trigger talep oluşturur; bekleyen talep varsa ikincisini açmaz. Yalnız kritik stok ekranını açmak veya eşiği değiştirmek talep oluşturmaz. Bekleyen talepler yönetici ve depo sorumlusunun Yapılacaklar alanında görünür; açılışta, Yenile ile, sekmeye dönüldüğünde ve görünürken 60 saniyede bir yenilenir.
+- Kullanıcı ve temel kayıtların başarılı ekleme/güncelleme/silme işlemleri, yapan kullanıcı ve kayıt numarasıyla loglanır. İşlem ve log aynı transaction içindedir; hata olursa birlikte geri alınır. Şifre veya özeti loglanmaz. İşlem kayıtları ekranı son 500 kaydı gösterir; eski eksik loglar sonradan üretilmez.
 - Satın alma onayı ürünün teslim alınmasıdır: yordam stoğu artırır ve log oluşturur. Aynı talep tekrar onaylanamaz. Bu teslimat için ayrıca stok girişi yapılmaz.
 - Onaylı projede kalemler değiştirilemez. Onaylı projeyi yalnız admin iptal edebilir; tamamlanan proje kapalıdır. Yalnız boş taslak silinebilir.
 - İlişkili müşteri, ürün, kategori, tedarikçi ve proje sahibi kullanıcı korunur. Kendi admin hesabını kapatma/silme ve son aktif admin'i kaldırma engellenir.
@@ -63,7 +64,13 @@ Adreslerin başı `http://127.0.0.1:8080` şeklindedir.
 Java klasöründe, gerçek veritabanına bağlanmayan controller ve şifre testleri:
 
 ```powershell
-.\mvnw.cmd "-Dtest=*ControllerTest,PasswordHasherTest,PasswordVerifierTest" test
+.\mvnw.cmd "-Dtest=*ControllerTest,PasswordHasherTest,PasswordVerifierTest,PasswordRequestServiceTest,UserAuditTest,CurrencyServiceTest" test
+```
+
+Son kontrolde gerçek veritabanını kullanmayan 122 Java testi ve 10 JavaScript testi başarılıdır. Ekran mantığı testleri Node.js kuruluysa proje ana klasöründen çalıştırılabilir:
+
+```powershell
+node --test backend-java/src/test/js/critical-ui.test.cjs
 ```
 
 Gerçek trigger, yordam, view ve proje → stok düşüşü → talep → satın alma onayı → stok artışı akışı ayrı test veritabanında denenmelidir. Bağlantı bilgileri değiştirilmeden önce hangi veritabanının kullanıldığı kontrol edilmelidir.

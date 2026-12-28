@@ -95,11 +95,13 @@ public class ProjectController {
         if (inserted.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Musteri bulunamadi.");
         }
+        AuditLog.write(jdbc, user, "projeler", "EKLEME", "Proje #" + inserted.getFirst().id() + " (" + inserted.getFirst().referans_no() + ") oluşturuldu.");
         return ResponseEntity.status(HttpStatus.CREATED).header("Cache-Control", "no-store")
             .body(inserted.getFirst());
     }
 
     @PutMapping("/api/projeler/{id}")
+    @Transactional
     public ResponseEntity<ProjectSummary> update(@PathVariable int id,
             @RequestBody CreateProjectRequest data,
             HttpServletRequest request, HttpServletResponse response) {
@@ -130,6 +132,7 @@ public class ProjectController {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "Proje guncellenemedi. Size acik bir taslak ve mevcut bir musteri secin; listeyi yenileyin.");
         }
+        AuditLog.write(jdbc, user, "projeler", "GUNCELLEME", "Taslak proje #" + id + " başlığı ve müşteri bilgisi güncellendi.");
         return ResponseEntity.ok().header("Cache-Control", "no-store").body(updated.getFirst());
     }
 
@@ -164,6 +167,7 @@ public class ProjectController {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                 "Urun iceren proje silinemez. Projeyi iptal etme islemini kullanin.");
         }
+        AuditLog.write(jdbc, user, "projeler", "SILME", "Boş taslak proje #" + id + " silindi.");
         return ResponseEntity.noContent().header("Cache-Control", "no-store").build();
     }
 
